@@ -10,7 +10,7 @@ info:
     name: API Support
     email: apisupport@mastercard.com
     url: 'https://developer.mastercard.com/open-finance-us/documentation/support/'
-  version: 1.44.1
+  version: 1.47.0
 servers:
   - url: 'https://api.finicity.com'
     description: Production
@@ -61,6 +61,8 @@ tags:
   - name: Identity
     description:
       Match the request details to the Institution account holder details
+  - name: Instant Onboarding
+    description: Streamline the onboarding process for new customers
   - name: Institutions
     description: Search and fetch financial institutions
   - name: Payments
@@ -315,6 +317,25 @@ paths:
           $ref: '#/components/responses/BadRequestErrorResponse'
         '401':
           $ref: '#/components/responses/UnauthorizedErrorResponse'
+  /connect/generate/instant-onboarding:
+    post:
+      security:
+        - FinicityAppKey: []
+          FinicityAppToken: []
+      tags:
+        - Instant Onboarding
+      summary: Connect Instant Onboarding URL
+      description: Generate a Connect Instant Onboarding URL
+      operationId: GenerateInstantOnboardingConnectUrl
+      requestBody:
+        $ref: '#/components/requestBodies/ConnectGenerateInstantOnboarding'
+      responses:
+        '200':
+          $ref: '#/components/responses/ConnectGenerateInstantOnboardingResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestErrorResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedErrorResponse'
   /connect/v2/generate/microentry/verify:
     post:
       tags:
@@ -398,6 +419,25 @@ paths:
           $ref: '#/components/responses/SendConnectEmailResponse'
         '400':
           $ref: '#/components/responses/BadRequestErrorResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedErrorResponse'
+  /users/details:
+    post:
+      security:
+        - FinicityAppKey: []
+          FinicityAppToken: []
+      summary: Retrieves user details from a sessionData.
+      description: Retrieves user details from the downstream CAPI service.
+      tags:
+        - Instant Onboarding
+      operationId: GetUserDetails
+      requestBody:
+        $ref: '#/components/requestBodies/UserDetails'
+      responses:
+        '200':
+          $ref: '#/components/responses/UserDetailsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestErrorResponseUserDetails'
         '401':
           $ref: '#/components/responses/UnauthorizedErrorResponse'
   /aggregation/v2/customers/testing:
@@ -602,11 +642,11 @@ paths:
         Along with the required fields, the following fields are conditionally
         required:
 
-        1. **SSN & Birthday(DOB):** 
+        1. **SSN & Birthday(DOB):**
             - Either `ssn` or `birthday` must be provided. Both can also be
         provided together.
 
-        2. **Phone & Email:** 
+        2. **Phone & Email:**
             - Either `phone` or `email` must be provided. Both can also be
         provided together.
 
@@ -715,6 +755,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/InstitutionLoginIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountsResponse'
@@ -763,6 +804,7 @@ paths:
         - $ref: '#/components/parameters/InstitutionLoginIdParameter'
         - $ref: '#/components/parameters/ToDateParameterForRefreshAccounts'
         - $ref: '#/components/parameters/FromDateParameterForRefreshAccounts'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/RefreshCustomerAccountsResponse'
@@ -849,6 +891,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/AccountIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountResponse'
@@ -903,6 +946,7 @@ paths:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/AccountStatusParameter'
         - $ref: '#/components/parameters/AccountTypeParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountsResponse'
@@ -948,6 +992,7 @@ paths:
       operationId: RefreshCustomerAccounts
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/RefreshCustomerAccountsResponse'
@@ -983,6 +1028,7 @@ paths:
       operationId: RefreshCustomerAccountsV2
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '204':
           $ref: '#/components/responses/RefreshCustomerV2AccountsResponse'
@@ -1007,6 +1053,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/InstitutionIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerAccountsResponse'
@@ -1444,76 +1491,6 @@ paths:
           $ref: '#/components/responses/ResourceNotFoundErrorResponse'
         '406':
           $ref: '#/components/responses/NotAllowedErrorResponse'
-  /aggregation/v1/customers/{customerId}/accounts/{accountId}/payments/paymentIndicator/fcra:
-    get:
-      tags:
-        - Payment Success Indicator
-      summary: Get FCRA Payment Success Indicator (Legacy)
-      description: >-
-        Payment Success Indicator (PSI) allows the user to evaluate the
-        likelihood of a specific ACH transaction resulting in an insufficient
-        funds return (NSF). PSI is powered by a machine learning model trained
-        on Finicity’s consumer-permissioned data network. PSI provides a risk
-        assessment, which includes a real-time balance check, a predictive risk
-        score for the up to the next 9 days, and 8 risk attributes to explain
-        and enhance decisioning. Provision and use of this report is subject to
-        all applicable obligations of the FCRA and any applicable analogous
-        state law. This product may only be used for the stated permissible
-        purpose under the FCRA.
-
-
-         _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-      operationId: GetFCRAPaymentSuccessIndicator
-      parameters:
-        - $ref: '#/components/parameters/CustomerIdParameter'
-        - $ref: '#/components/parameters/AccountIdParameter'
-        - $ref: '#/components/parameters/SettlementAmountParameter'
-        - $ref: '#/components/parameters/SettleByDateParameter'
-        - $ref: '#/components/parameters/PayPurposeCodeParameter'
-      responses:
-        '200':
-          $ref: '#/components/responses/GetPaymentSuccessIndicatorResponse'
-        '400':
-          $ref: '#/components/responses/GetPaymentSuccessIndicatorFcraBadRequestResponse'
-        '401':
-          $ref: '#/components/responses/UnauthorizedErrorResponse'
-        '404':
-          $ref: '#/components/responses/GetPaymentSuccessIndicatorNotFoundResponse'
-  /aggregation/v2/customers/{customerId}/accounts/{accountId}/payments/paymentIndicator:
-    get:
-      tags:
-        - Payment Success Indicator
-      summary: Get Non-FCRA Payment Success Indicator (Legacy)
-      description: >-
-        Payment Success Indicator (PSI) is a Payment Intelligence solution that
-        uses Financial Institution (FI) data to help payment originators
-        evaluate a consumer's ability to pay now and in the future within a
-        given time period. PSI is for payment originators to assess a consumer's
-        real-time FI account balance and historical FI account activities to
-        help minimize ACH declines and enable payment originators to gracefully
-        transition to alternative payment methods or schedules when payment
-        settlement using ACH / Account-based payment is less likely. PSI may not
-        be used for credit or insurance underwriting, employment or rental
-        screening, or any other purpose(s) that would implicate the Fair Credit
-        Reporting Act or other consumer reporting law.
-
-
-         _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
-      operationId: GetPaymentSuccessIndicator
-      parameters:
-        - $ref: '#/components/parameters/CustomerIdParameter'
-        - $ref: '#/components/parameters/AccountIdParameter'
-        - $ref: '#/components/parameters/SettlementAmountParameter'
-        - $ref: '#/components/parameters/SettleByDateParameter'
-      responses:
-        '200':
-          $ref: '#/components/responses/GetPaymentSuccessIndicatorResponse'
-        '400':
-          $ref: '#/components/responses/GetPaymentSuccessIndicatorBadRequestResponse'
-        '401':
-          $ref: '#/components/responses/UnauthorizedErrorResponse'
-        '404':
-          $ref: '#/components/responses/GetPaymentSuccessIndicatorNotFoundResponse'
   /aggregation/v1/partners/applications:
     post:
       tags:
@@ -1697,12 +1674,12 @@ paths:
 
         This API returns a list of accounts for the given institution login ID.
 
-
         _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
       operationId: MigrateInstitutionLoginAccounts
       parameters:
         - $ref: '#/components/parameters/CustomerIdParameter'
         - $ref: '#/components/parameters/InstitutionLoginIdParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/MigrateInstitutionLoginAccountsResponse'
@@ -2592,7 +2569,6 @@ paths:
         - $ref: '#/components/parameters/LimitParameter'
         - $ref: '#/components/parameters/SortParameter'
         - $ref: '#/components/parameters/IncludePendingParameter'
-        - $ref: '#/components/parameters/ShowDailyBalanceParameter'
       responses:
         '200':
           $ref: '#/components/responses/GetCustomerTransactionsResponse'
@@ -2623,6 +2599,13 @@ paths:
 
 
         There cannot be more than 24 months between `fromDate` and `toDate`.
+
+
+        Use `findTransaction.includeTransactionIds` (up to 200 IDs) to always
+        include specific transactions in the report. If only some, or none, of
+        the submitted IDs are located, the report is still generated
+        successfully and the `errors` array of the report describes the missing
+        transactions.
 
 
         _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -3267,7 +3250,7 @@ paths:
         - $ref: '#/components/parameters/OnBehalfOfParameter'
       responses:
         '200':
-          $ref: '#/components/responses/GetReportResponse'
+          $ref: '#/components/responses/GetReportWithFirstThirdPartyResponse'
         '400':
           $ref: '#/components/responses/BadRequestErrorResponse'
         '401':
@@ -4708,7 +4691,7 @@ paths:
         represents four segments of risk ranging from low to high. The report
         also includes key financial health attributes (cash flow, balances,
         spending, patterns etc.), and payment risk attributes (NSF occurrences,
-        withdrawals, and recurring expenses, etc.). 
+        withdrawals, and recurring expenses, etc.).
 
 
         Before calling this API, a consumer or business may need to be created
@@ -4716,7 +4699,7 @@ paths:
 
 
         This is a premium service. The billable event is the successful
-        generation of a PRI report. 
+        generation of a PRI report.
 
 
         Supported account types are checking and savings.
@@ -4885,6 +4868,7 @@ paths:
         - $ref: '#/components/parameters/InstitutionLoginIdParameterPEB'
         - $ref: '#/components/parameters/IncludeParameter'
         - $ref: '#/components/parameters/PebAllowedBalanceCacheIntervalParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetPaymentEnablementBundleResponse'
@@ -4919,6 +4903,7 @@ paths:
         - $ref: '#/components/parameters/AccountIdParameter'
         - $ref: '#/components/parameters/IncludeParameter'
         - $ref: '#/components/parameters/PebAllowedBalanceCacheIntervalParameter'
+        - $ref: '#/components/parameters/AccountClassificationType'
       responses:
         '200':
           $ref: '#/components/responses/GetPaymentEnablementBundleResponse'
@@ -4987,18 +4972,18 @@ paths:
         `accountIds`. It supports default durations of 6 months for standard
         refresh and 24 months for historical load or a custom date range for
         targeted data retrieval. The behavior depends on the provided `mode`
-        value.  
+        value.
 
         Client apps are not permitted to automate calls to the Refresh services.
         Active accounts are automatically refreshed by Mastercard once per day.
         Because many financial institutions only post transactions once per day,
         calling Refresh repeatedly is usually a waste of resources and is not
-        recommended.  
+        recommended.
 
         Apps may call Refresh services for a specific customer when there is a
         specific business case for the need of data that is up to date as of the
         moment. Please discuss with your account manager and systems engineer
-        for further clarification.        
+        for further clarification.
 
 
         _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -5023,12 +5008,12 @@ paths:
       summary: Get Customer Account Refresh Status
       description: >-
         Fetch the current status of the transaction refresh request by
-        refreshId.  
+        refreshId.
 
         Status can also be received through webhook notification by subscribing
         to the `data-refresh.transaction.status-changed` event (see
         [OBWMS](https://developer.mastercard.com/open-finance-us/documentation/webhooks/obwms/#overview-of-obwms)
-        documentation for more details)  
+        documentation for more details)
 
 
         _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -5262,6 +5247,26 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ConnectJointBorrowerParameters'
+    ConnectGenerateInstantOnboarding:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ConnectGenerateInstantOnboarding'
+    UserDetails:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - customerId
+              - partnerId
+            properties:
+              customerId:
+                $ref: '#/components/schemas/CustomerId'
+              partnerId:
+                $ref: '#/components/schemas/PartnerId'
     MicroEntryVerifyRequest:
       required: true
       content:
@@ -6005,6 +6010,100 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ConnectTransferBillPaySwitchLink'
+    ConnectGenerateInstantOnboardingResponse:
+      description: Successful response. Returns Connect URL.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GlobalHostLink'
+    UserDetailsResponse:
+      description: Returns user session details.
+      content:
+        application/json:
+          schema:
+            type: object
+            description: User details.
+            properties:
+              phone:
+                type: string
+                description: User phone number.
+                example: '2009046100'
+              firstName:
+                type: string
+                description: The user's first name.
+                example: 'Alika'
+              lastName:
+                type: string
+                description: The user's last name.
+                example: 'Pendleberry'
+              email:
+                type: string
+                description: The user's email address.
+                example: 'apendleberry16@salon.com'
+              addressLine1:
+                type: string
+                description: The first line of the user's street address.
+                example: '721 Annamark Street'
+              addressLine2:
+                type: string
+                description:
+                  The second line of the user's street address (e.g. apartment
+                  or suite number).
+                example: 'APT 1'
+              city:
+                type: string
+                description: The city of the user's address.
+                example: 'Midland'
+              state:
+                type: string
+                description: The state of the user's address.
+                example: 'TX'
+              zipCode:
+                type: string
+                description: The ZIP code of the user's address.
+                example: '79705'
+              country:
+                type: string
+                description: The country of the user's address.
+                example: 'United States'
+              dob:
+                type: string
+                description: The user's date of birth.
+                example: '1981-02-22'
+              ssn:
+                type: string
+                description: >-
+                  The user's full social security number. This field may be
+                  empty — that is expected behavior when the experience is
+                  configured to collect date of birth only.
+                example: '598-57-5072'
+              ssnLast4:
+                type: string
+                description: >-
+                  The last 4 digits of the user's social security number. This
+                  field may be empty — that is expected behavior when the
+                  experience is configured to collect date of birth only.
+                example: '5072'
+              accounts:
+                type: array
+                description: List of previously added account IDs.
+                items:
+                  type: string
+                example:
+                  - '5011648377'
+                  - '5011648378'
+          examples:
+            UserDetailsResponseExample:
+              $ref: '#/components/examples/UserDetailsResponseExample'
+    BadRequestErrorResponseUserDetails:
+      description: Invalid user details request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorWrapper'
+          examples:
+            InvalidUserDetails:
+              $ref: '#/components/examples/InvalidUserDetails'
     AppResponse:
       description: Response containing one or more application details.
       content:
@@ -6126,78 +6225,6 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/CustomerAccounts'
-    GetPaymentSuccessIndicatorBadRequestResponse:
-      description: The request was rejected
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorMessage'
-          examples:
-            GenericBadRequestExample:
-              $ref: '#/components/examples/GenericBadRequestExample'
-            MissingSettleByDateExample:
-              $ref: '#/components/examples/MissingSettleByDateExample'
-            MissingSettlementAmountExample:
-              $ref: '#/components/examples/MissingSettlementAmountExample'
-            InvalidSettleByDateExample:
-              $ref: '#/components/examples/InvalidSettleByDateExample'
-            IncorrectFieldTypeExample:
-              $ref: '#/components/examples/IncorrectFieldTypeExample'
-            AccountHasNoTransactionExample:
-              $ref: '#/components/examples/AccountHasNoTransactionExample'
-            RequiredFieldParameterExample:
-              $ref: '#/components/examples/RequiredFieldParameterExample'
-            InactiveAccountExample:
-              $ref: '#/components/examples/InactiveAccountExample'
-    GetPaymentSuccessIndicatorFcraBadRequestResponse:
-      description: The request was rejected
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorMessage'
-          examples:
-            GenericBadRequestExample:
-              $ref: '#/components/examples/GenericBadRequestExample'
-            MissingSettleByDateExample:
-              $ref: '#/components/examples/MissingSettleByDateExample'
-            MissingSettlementAmountExample:
-              $ref: '#/components/examples/MissingSettlementAmountExample'
-            InvalidPurposeCodeExample:
-              $ref: '#/components/examples/InvalidPurposeCodeExample'
-            InvalidSettleByDateExample:
-              $ref: '#/components/examples/InvalidSettleByDateExample'
-            IncorrectFieldTypeExample:
-              $ref: '#/components/examples/IncorrectFieldTypeExample'
-            AccountHasNoTransactionExample:
-              $ref: '#/components/examples/AccountHasNoTransactionExample'
-            RequiredFieldParameterExample:
-              $ref: '#/components/examples/RequiredFieldParameterExample'
-            InactiveAccountExample:
-              $ref: '#/components/examples/InactiveAccountExample'
-            MissingEmailExample:
-              $ref: '#/components/examples/MissingEmailExample'
-    GetPaymentSuccessIndicatorNotFoundResponse:
-      description: Required details not found
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorMessage'
-          examples:
-            CustomerNotFoundExample:
-              $ref: '#/components/examples/CustomerNotFoundExample'
-            InvalidAccountIdExample:
-              $ref: '#/components/examples/InvalidAccountIdExample'
-    GetPaymentSuccessIndicatorResponse:
-      description: The payment success indicator was successfully retrieved
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/PaymentSuccessIndicator'
-          examples:
-            PaymentSuccessIndicatorExample:
-              $ref: '#/components/examples/PaymentSuccessIndicatorExample'
-            PaymentSuccessIndicatorWarningExample:
-              $ref: '#/components/examples/PaymentSuccessIndicatorWarningExample'
     GeneratePaymentSuccessIndicatorsResponse:
       description:
         Successfully requested to generate a Payment Success Indicators score
@@ -6648,6 +6675,12 @@ components:
               $ref: '#/components/examples/StatementReportExample'
             TransactionsReportExample:
               $ref: '#/components/examples/TransactionsReportExample'
+            TransactionsReportIncludeTransactionIdsExample:
+              $ref: '#/components/examples/TransactionsReportIncludeTransactionIdsExample'
+            TransactionsReportIncludeTransactionIdsPartialExample:
+              $ref: '#/components/examples/TransactionsReportIncludeTransactionIdsPartialExample'
+            TransactionsReportIncludeTransactionIdsNoMatchExample:
+              $ref: '#/components/examples/TransactionsReportIncludeTransactionIdsNoMatchExample'
             TransactionNONCRAExample:
               $ref: '#/components/examples/TransactionNONCRAExample'
             VOAReportExample:
@@ -6725,6 +6758,12 @@ components:
               $ref: '#/components/examples/StatementReportExample'
             TransactionsReportExample:
               $ref: '#/components/examples/TransactionsReportExample'
+            TransactionsReportIncludeTransactionIdsExample:
+              $ref: '#/components/examples/TransactionsReportIncludeTransactionIdsExample'
+            TransactionsReportIncludeTransactionIdsPartialExample:
+              $ref: '#/components/examples/TransactionsReportIncludeTransactionIdsPartialExample'
+            TransactionsReportIncludeTransactionIdsNoMatchExample:
+              $ref: '#/components/examples/TransactionsReportIncludeTransactionIdsNoMatchExample'
             VOAReportExample:
               $ref: '#/components/examples/VOAReportExample'
             VOAWithIncomeReportExample:
@@ -7098,6 +7137,8 @@ components:
               $ref: '#/components/examples/InvalidConsumerEmailExample'
             InvalidValue:
               $ref: '#/components/examples/InvalidValueExample'
+            IncludeTransactionIdsLimitExceededExample:
+              $ref: '#/components/examples/IncludeTransactionIdsLimitExceededExample'
     GetCustomerBadRequestErrorResponse:
       description: The request was rejected
       content:
@@ -8339,6 +8380,23 @@ components:
               $ref: '#/components/examples/ConsentMissingAppKeyExample'
 
   examples:
+    UserDetailsResponseExample:
+      value:
+        phone: '2009046100'
+        firstName: 'Alika'
+        lastName: 'Pendleberry'
+        email: 'apendleberry16@salon.com'
+        addressLine1: '721 Annamark Street'
+        addressLine2: 'APT 1'
+        city: 'Midland'
+        state: 'TX'
+        zipCode: '79705'
+        country: 'United States'
+        dob: '1981-02-22'
+        ssn: '598-57-5072'
+        ssnLast4: '5072'
+        accounts:
+          - '5011648377'
     TransferDepositSwitchUnauthorizedExample:
       value:
         message: Invalid authorization credentials
@@ -8481,6 +8539,7 @@ components:
         externalCustomerId: '1234abcd'
         fromDate: 1580558400
         accountIds: '1000535275 1000535276'
+        externalAccountIds: '1000535275 MjMxMjM0MjE0MTQxMzQyNA=='
         analyticsReportData:
           forCraPurpose: false
           timeIntervalTypes:
@@ -8536,6 +8595,12 @@ components:
         constraints:
           customerId: 1001483250
           externalCustomerId: 1234abcd
+          accountIds:
+            - '1000535275'
+            - '1000535276'
+          externalAccountIds:
+            - '1000535275'
+            - 'MjMxMjM0MjE0MTQxMzQyNA=='
           analyticsReportData:
             forCraPurpose: false
             timeIntervalTypes:
@@ -8747,39 +8812,10 @@ components:
         message:
           customer does not have given account (customerId =
           6018989036,    accountId = [6024048234])
-    InvalidPurposeCodeExample:
-      value:
-        code: '10005'
-        message: invalid purpose code
     InvalidStatusParameterExample:
       value:
         code: '18017'
         message: status parameter value must be 'active' or 'pending
-    InvalidSettleByDateExample:
-      value:
-        code: '10006'
-        message: settleByDate must not be in the past
-    IncorrectFieldTypeExample:
-      value:
-        code: '10007'
-        message: '[FIELD] is the incorrect type'
-    AccountHasNoTransactionExample:
-      value:
-        code: '10008'
-        message: account has no transactions
-    RequiredFieldParameterExample:
-      value:
-        code: '10009'
-        message: '[FIELD] is a required parameter'
-    InactiveAccountExample:
-      value:
-        code: '10013'
-        message:
-          Only active accounts can be used, please use a different account
-    MissingEmailExample:
-      value:
-        code: '12022'
-        message: An email is required when registering a customer for PSI-FCRA
     BadCredentialsExample:
       value:
         code: '24302'
@@ -8902,6 +8938,13 @@ components:
           One or more of the fields could not be validated. Please ensure you
           have entered the correct data.
         tags: ''
+    IncludeTransactionIdsLimitExceededExample:
+      summary: includeTransactionIds exceeds the maximum of 200
+      value:
+        code: '10010'
+        message: >-
+          Transactions Exceed Max Limit: The submitted transaction Ids exceed
+          the 200 limit. Please review and resubmit if required.
     InvalidExperienceFieldExample:
       value:
         code: '10010'
@@ -9674,6 +9717,7 @@ components:
         type: cfrp
         status: inProgress
     GenerateTransactionsReportRequestExample:
+      summary: TACRA - Generate Transactions Report Request
       value:
         accountIds: 1027339038 1027339039
         reportCustomFields:
@@ -9701,6 +9745,9 @@ components:
           findTransactionCategory:
             - 'Payment'
             - 'Transfer'
+          includeTransactionIds:
+            - '100001490719'
+            - '100001490897'
     GenerateBalanceBusinessCraAnalyticsReportRequestExample:
       value:
         analyticsReportData:
@@ -10032,6 +10079,7 @@ components:
             shown: false
         fromDate: 1580558400
     GenerateTransactionsReportResponseExample:
+      summary: TACRA - Generate Transactions Report Response (In Progress)
       value:
         id: dnuru2ua2trs-transactions
         portfolioId: hupvwpdzr9dq-16-port
@@ -10071,6 +10119,8 @@ components:
           phone: '5551234567'
           ssn: '1234'
           email: 'john.doe@example.com'
+        type: transactions
+        status: inProgress
         constraints:
           accountIds:
             - '1000075473'
@@ -10100,8 +10150,9 @@ components:
             findTransactionCategory:
               - 'Payment'
               - 'Transfer'
-        type: transactions
-        status: inProgress
+            includeTransactionIds:
+              - '100001490719'
+              - '100001490897'
     GenerateVOAReportRequestExample:
       value:
         accountIds: '1000535275'
@@ -11134,109 +11185,6 @@ components:
                     normalizedPayee: T-Mobile
                     institutionTransactionId: '0000000000'
                     category: Mobile Phone
-    PaymentSuccessIndicatorExample:
-      value:
-        customerId: '453752752892'
-        accountId: '453752772892'
-        payReqId: '484265782033818817'
-        settleByDate: '2023-06-07'
-        settlementAmount: 10.05
-        availableBalance: 823.32
-        indicatorsByDay:
-          - potentialSettlementDate: '2023-06-07'
-            compositeScore: 7
-            scoreIndicator: Less Likely to Settle
-            reasons:
-              recentBalance: 12
-              balanceHistory: 23
-              nsfHistory: 40
-              recentNsfHistory: 78
-              recurringNsf: 34
-              spendHistory: 44
-              depositHistory: 10
-              transactionAmount: 65
-          - potentialSettlementDate: '2023-06-08'
-            compositeScore: 6
-            scoreIndicator: Less Likely to Settle
-            reasons:
-              recentBalance: 12
-              balanceHistory: 23
-              nsfHistory: 40
-              recentNsfHistory: 78
-              recurringNsf: 34
-              spendHistory: 44
-              depositHistory: 10
-              transactionAmount: 65
-          - potentialSettlementDate: '2023-06-09'
-            compositeScore: 5
-            scoreIndicator: Less Likely to Settle
-            reasons:
-              recentBalance: 12
-              balanceHistory: 23
-              nsfHistory: 40
-              recentNsfHistory: 78
-              recurringNsf: 34
-              spendHistory: 44
-              depositHistory: 10
-              transactionAmount: 65
-    PaymentSuccessIndicatorWarningExample:
-      value:
-        code: '2000'
-        message:
-          'Successful Warning - settlement amount exceeds available balance'
-        customerId: '453752752892'
-        accountId: '453752772892'
-        payReqId: '484265782033818817'
-        settleByDate: '2023-06-07'
-        settlementAmount: 102.05
-        availableBalance: 82.32
-        indicatorsByDay:
-          - potentialSettlementDate: '2023-06-07'
-            compositeScore: 7
-            scoreIndicator: Less Likely to Settle
-            reasons:
-              recentBalance: 12
-              balanceHistory: 23
-              nsfHistory: 40
-              recentNsfHistory: 78
-              recurringNsf: 34
-              spendHistory: 44
-              depositHistory: 10
-              transactionAmount: 65
-          - potentialSettlementDate: '2023-06-08'
-            compositeScore: 6
-            scoreIndicator: Less Likely to Settle
-            reasons:
-              recentBalance: 12
-              balanceHistory: 23
-              nsfHistory: 40
-              recentNsfHistory: 78
-              recurringNsf: 34
-              spendHistory: 44
-              depositHistory: 10
-              transactionAmount: 65
-          - potentialSettlementDate: '2023-06-09'
-            compositeScore: 5
-            scoreIndicator: Less Likely to Settle
-            reasons:
-              recentBalance: 12
-              balanceHistory: 23
-              nsfHistory: 40
-              recentNsfHistory: 78
-              recurringNsf: 34
-              spendHistory: 44
-              depositHistory: 10
-              transactionAmount: 65
-    MissingSettleByDateExample:
-      summary: Missing parameter (settleByDate)
-      value:
-        code: 10009
-        message: Missing parameter (settleByDate)
-    MissingSettlementAmountExample:
-      summary: Missing parameter (settlementAmount)
-      value:
-        code: 10009
-        message: Missing parameter (settlementAmount)
     PSIAccountErrorBadRequestExample:
       summary: PSI Bad Request
       value:
@@ -11273,6 +11221,37 @@ components:
             returnReason: 'R01'
             initiationAmount: 250.75
             payReqId: '123456789'
+    ACH_Settled_N:
+      summary: ACH Settled = N (returnDate and returnReason required)
+      description: ACH payload when the transaction is not settled.
+      value:
+        payFeedbacks:
+          - product: ACH
+            partnerId: 1234567890
+            customerId: 9876543210
+            paymentId: '9988776655'
+            settled: 'N'
+            initiationDate: '2025-09-10'
+            returnDate: '2025-09-15'
+            returnReason: 'R01'
+            accountId: '789456123'
+            accountNumberLast4: '4567'
+            routingNumber: '021000021'
+    ACH_Settled_Y:
+      summary: ACH Settled = Y (settledDate required)
+      description: ACH payload when the transaction is settled.
+      value:
+        payFeedbacks:
+          - product: ACH
+            partnerId: 1234567890
+            customerId: 9876543210
+            paymentId: '9988776655'
+            settled: 'Y'
+            initiationDate: '2025-09-10'
+            settledDate: '2025-09-11'
+            accountId: '789456123'
+            accountNumberLast4: '4567'
+            routingNumber: '021000021'
     EncryptedFeedbackRequestExample:
       value:
         encryptedFeedbackRequestProperties: eyJraWQiOiI3NjFiMDAzYzFlYWRlM(...)==.Y+oPYKZEMTKyYcSIVEgtQw==
@@ -17665,9 +17644,6 @@ components:
           ssn: '1234'
           email: 'john.doe@example.com'
         disputeStatement: 'Invalid data present.'
-        type: transactions
-        status: success
-        createdDate: 1594678007
         endUser:
           name: 'ABC Apartments'
           address: '123 Main St'
@@ -17684,6 +17660,11 @@ components:
             state: UT
             zip: '84123'
             phone: 1-801-555-0173
+        type: transactions
+        status: success
+        createdDate: 1594678007
+        reportRefreshNumber: 2
+        originalReportCreatedDate: 1607450357
         constraints:
           accountIds:
             - '1000075473'
@@ -17749,6 +17730,284 @@ components:
                     institutionTransactionId: '0000000000'
                     category: Payment
                     memo: TMOBILE debit
+    TransactionsReportIncludeTransactionIdsExample:
+      summary: Transactions Report - IncludeTransactionIds
+      value:
+        id: '1000075473'
+        title: Mastercard Open Banking Transactions Report
+        customerType: testing
+        customerId: 1000018865
+        consumerId: a925b07c9e028c680ad9c1d18d2e7199
+        consumerSsn: '6789'
+        consumerDetails:
+          id: '3f7ff2cf0ffb3d0cd59875e070c9b1d4'
+          firstName: 'John'
+          middleName: 'Doe'
+          lastName: 'Jane'
+          address: '123 Marple Street'
+          city: 'Anytown'
+          state: 'PA'
+          zip: '17101'
+          phone: '5551234567'
+          ssn: '1234'
+          email: 'john.doe@example.com'
+        disputeStatement: 'Invalid data present.'
+        endUser:
+          name: 'ABC Apartments'
+          address: '123 Main St'
+          city: 'Murray'
+          state: 'UT'
+          zip: '84123'
+          phone: '555-2106'
+          email: 'customerservice@example.com'
+          url: 'example.com'
+        resellers:
+          - name: Jane
+            address: 434 W Ascension Way
+            city: Murray
+            state: UT
+            zip: '84123'
+            phone: 1-801-555-0173
+        type: transactions
+        status: success
+        createdDate: 1594678007
+        reportRefreshNumber: 2
+        originalReportCreatedDate: 1607450357
+        constraints:
+          accountIds:
+            - '1000075473'
+          fromDate: 1578952809
+          toDate: 1594677609
+          includePending: true
+          findTransaction:
+            findTransactionDescriptionMemo: Payment to PSC Finance
+            findTransactionAmountFrom: 100.00
+            findTransactionAmountTo: 200.00
+            findTransactionCategory:
+              - Payment
+              - Transfer
+            includeTransactionIds:
+              - '100001490719'
+              - '100001490897'
+        startDate: 1579348800
+        endDate: 1594382400
+        days: 174
+        seasoned: false
+        portfolioId: wqbh0r2kbv5g-4-port
+        institutions:
+          - id: 102105
+            name: FinBank Profiles - A
+            urlHomeApp: http://www.finbank.com
+            accounts:
+              - id: 1000075473
+                number: '5015'
+                name: Super Checking
+                type: checking
+                availableBalance: 1000
+                aggregationStatusCode: 0
+                balance: 1000
+                balanceDate: 1594676289
+                transactionsCount: 2
+                transactions:
+                  - id: 100001490719
+                    amount: -99
+                    postedDate: 1594382400
+                    description: ACH Withdrawal AMERICA FIRST CR
+                    normalizedPayee: America First Cr
+                    institutionTransactionId: '0000000000'
+                    category: Transfer
+                    memo: Payment to PSC Finance
+                  - id: 100001490897
+                    amount: 199.7
+                    postedDate: 1594123200
+                    description: Payment to PSC Finance
+                    normalizedPayee: T-Mobile
+                    institutionTransactionId: '0000000000'
+                    category: Payment
+                    memo: TMOBILE debit
+    TransactionsReportIncludeTransactionIdsPartialExample:
+      summary: Transactions Report - IncludeTransactionIds Partial
+      description: >-
+        Only some of the submitted `includeTransactionIds` were located. The
+        report is still successful and the located transactions are returned.
+        The `errors` array at the bottom of the report describes the partial
+        match.
+      value:
+        id: '1000075473'
+        title: Mastercard Open Banking Transactions Report
+        customerType: testing
+        customerId: 1000018865
+        consumerId: a925b07c9e028c680ad9c1d18d2e7199
+        consumerSsn: '6789'
+        consumerDetails:
+          id: '3f7ff2cf0ffb3d0cd59875e070c9b1d4'
+          firstName: 'John'
+          middleName: 'Doe'
+          lastName: 'Jane'
+          address: '123 Marple Street'
+          city: 'Anytown'
+          state: 'PA'
+          zip: '17101'
+          phone: '5551234567'
+          ssn: '1234'
+          email: 'john.doe@example.com'
+        disputeStatement: 'Invalid data present.'
+        endUser:
+          name: 'ABC Apartments'
+          address: '123 Main St'
+          city: 'Murray'
+          state: 'UT'
+          zip: '84123'
+          phone: '555-2106'
+          email: 'customerservice@example.com'
+          url: 'example.com'
+        resellers:
+          - name: Jane
+            address: 434 W Ascension Way
+            city: Murray
+            state: UT
+            zip: '84123'
+            phone: 1-801-555-0173
+        type: transactions
+        status: success
+        createdDate: 1594678007
+        reportRefreshNumber: 2
+        originalReportCreatedDate: 1607450357
+        constraints:
+          accountIds:
+            - '1000075473'
+          fromDate: 1578952809
+          toDate: 1594677609
+          includePending: true
+          findTransaction:
+            includeTransactionIds:
+              - '100001490719'
+              - '100001490897'
+              - '999999999999'
+        startDate: 1579348800
+        endDate: 1594382400
+        days: 174
+        seasoned: false
+        portfolioId: wqbh0r2kbv5g-4-port
+        institutions:
+          - id: 102105
+            name: FinBank Profiles - A
+            urlHomeApp: http://www.finbank.com
+            accounts:
+              - id: 1000075473
+                number: '5015'
+                name: Super Checking
+                type: checking
+                availableBalance: 1000
+                aggregationStatusCode: 0
+                balance: 1000
+                balanceDate: 1594676289
+                transactionsCount: 2
+                transactions:
+                  - id: 100001490719
+                    amount: -99
+                    postedDate: 1594382400
+                    description: ACH Withdrawal AMERICA FIRST CR
+                    normalizedPayee: America First Cr
+                    institutionTransactionId: '0000000000'
+                    category: Transfer
+                    memo: Payment to PSC Finance
+                  - id: 100001490897
+                    amount: 199.7
+                    postedDate: 1594123200
+                    description: Payment to PSC Finance
+                    normalizedPayee: T-Mobile
+                    institutionTransactionId: '0000000000'
+                    category: Payment
+                    memo: TMOBILE debit
+        errors:
+          - code: '10120'
+            message: >-
+              Partial Transactions Found: Only some of the requested
+              transactions were located. Please review and resubmit if required.
+    TransactionsReportIncludeTransactionIdsNoMatchExample:
+      summary: Transactions Report - IncludeTransactionIds No Match
+      description: >-
+        None of the submitted `includeTransactionIds` were located. The report
+        is still successful, no transactions are returned for the submitted IDs,
+        and the `errors` array at the bottom of the report describes the failed
+        match.
+      value:
+        id: '1000075473'
+        title: Mastercard Open Banking Transactions Report
+        customerType: testing
+        customerId: 1000018865
+        consumerId: a925b07c9e028c680ad9c1d18d2e7199
+        consumerSsn: '6789'
+        consumerDetails:
+          id: '3f7ff2cf0ffb3d0cd59875e070c9b1d4'
+          firstName: 'John'
+          middleName: 'Doe'
+          lastName: 'Jane'
+          address: '123 Marple Street'
+          city: 'Anytown'
+          state: 'PA'
+          zip: '17101'
+          phone: '5551234567'
+          ssn: '1234'
+          email: 'john.doe@example.com'
+        disputeStatement: 'Invalid data present.'
+        endUser:
+          name: 'ABC Apartments'
+          address: '123 Main St'
+          city: 'Murray'
+          state: 'UT'
+          zip: '84123'
+          phone: '555-2106'
+          email: 'customerservice@example.com'
+          url: 'example.com'
+        resellers:
+          - name: Jane
+            address: 434 W Ascension Way
+            city: Murray
+            state: UT
+            zip: '84123'
+            phone: 1-801-555-0173
+        type: transactions
+        status: success
+        createdDate: 1594678007
+        reportRefreshNumber: 2
+        originalReportCreatedDate: 1607450357
+        constraints:
+          accountIds:
+            - '1000075473'
+          fromDate: 1578952809
+          toDate: 1594677609
+          includePending: true
+          findTransaction:
+            includeTransactionIds:
+              - '999999999998'
+              - '999999999999'
+        startDate: 1579348800
+        endDate: 1594382400
+        days: 174
+        seasoned: false
+        portfolioId: wqbh0r2kbv5g-4-port
+        institutions:
+          - id: 102105
+            name: FinBank Profiles - A
+            urlHomeApp: http://www.finbank.com
+            accounts:
+              - id: 1000075473
+                number: '5015'
+                name: Super Checking
+                type: checking
+                availableBalance: 1000
+                aggregationStatusCode: 0
+                balance: 1000
+                balanceDate: 1594676289
+                transactionsCount: 0
+                transactions: []
+        errors:
+          - code: '10120'
+            message: >-
+              No Transactions Found: Unable to locate any of the requested
+              transactions. Please review and resubmit if required.
     TransactionNONCRAExample:
       summary: Transaction NON CRA Report Example
       value:
@@ -22050,6 +22309,11 @@ components:
         constraints:
           customerId: 1001483250
           externalCustomerId: '1005061234'
+          accountIds:
+            - '1000535275'
+            - '1000535276'
+          externalAccountIds:
+            - 'MjMxMjM0MjE0MTQxMzQyNA=='
           analyticsReportData:
             forCraPurpose: false
             timeIntervalTypes:
@@ -23382,6 +23646,7 @@ components:
             name: Decisioning API Tests
             accounts:
               - id: 1005179748
+                externalAccountId: MjMxMjM0MjE0MTQxMzQyNA==
                 type: savings
                 analytics:
                   transactionalAttributes:
@@ -34355,6 +34620,9 @@ components:
             descriptors:
               - type: routingNumber
                 value: '091000019'
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
           - type: rtp
             accountNumber: '1000001112'
             tanEnabled: false
@@ -34363,6 +34631,9 @@ components:
                 value: '091000019'
             transferInEnabled: true
             transferOutEnabled: true
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
           - type: fedNow
             accountNumber: '1000001111'
             tanEnabled: false
@@ -34371,6 +34642,9 @@ components:
                 value: '091009919'
             transferInEnabled: true
             transferOutEnabled: true
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
     ACHDetailsWithoutRTPDetailsExample:
       value:
         paymentInstruction:
@@ -34955,6 +35229,9 @@ components:
             institutionId: '4222'
             institutionName: FinBank
             institutionLoginId: 1007302745
+            lineOfBusiness: PERSONAL
+            lineOfBusinessSource: MASTERCARD
+            lineOfBusinessConfidenceScore: 0.9
             accountDetails:
               id: '5011648377'
               accountNumberDisplay: '8888'
@@ -35306,6 +35583,17 @@ components:
             type: 'voieTxVerify'
             status: 'success'
             createdDate: 1743292752
+    InvalidUserDetails:
+      value:
+        Errors:
+          Error:
+            - Source: instant-onboarding-api
+              ReasonCode: '10001'
+              Description: Invalid customerId
+              Recoverable: true
+              Details:
+                The provided customerId or partnerId is invalid. Please verify
+                your credentials and try again.
     DataSharingConsentNotFoundError:
       value:
         code: '10215'
@@ -35430,8 +35718,29 @@ components:
         code: 10005
         message: >-
           Customer does not have the specified account (<message>)
-
   parameters:
+    AccountClassificationType:
+      description: >-
+        Filter accounts by the classifications specified in
+        `account_classification`.
+
+        * If the parameter is omitted, all accounts are included.
+
+        * If comma-separated values are provided, for example
+          `account_classification=personal,business,unknown`, only accounts
+          matching those classifications are included.
+
+        * If the parameter has no value, for example
+          `account_classification=`, all accounts are included.
+      name: account_classification
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/AccountClassificationType'
+      example:
+        - personal
+        - business
+        - unknown
     IdTypeParameter:
       name: idType
       in: query
@@ -35598,16 +35907,6 @@ components:
       required: false
       schema:
         $ref: '#/components/schemas/IncludePending'
-      example: false
-    ShowDailyBalanceParameter:
-      description:
-        Request daily beginning and ending account balances for each day
-        transactions are recorded (query parameter)
-      name: showDailyBalance
-      in: query
-      required: false
-      schema:
-        $ref: '#/components/schemas/ShowDailyBalance'
       example: false
     AppIdPathParameter:
       name: application_id
@@ -35875,30 +36174,6 @@ components:
       schema:
         $ref: '#/components/schemas/RoutingNumberInteger'
       description: Institution routing number
-    RequiredPurposeParameter:
-      name: purpose
-      in: query
-      required: true
-      description: >-
-        2-digit code from [Permissible Purpose
-        Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/report-handling/permissible-purpose-codes/),
-        specifying the reason for retrieving this report. Required for
-        retrieving some reports.
-      schema:
-        type: string
-      example: '3F'
-    PayPurposeCodeParameter:
-      description: >-
-        The 2-digit code (1P) assigned to indicate the intended purpose. 1P
-        represents the following permissible purpose: “Determine whether a
-        consumers payment method may be accepted or authorized”, which falls
-        under the “Legitimate Business Need” permissible purpose under section
-        604 of the FCRA.
-      name: purposeCode
-      in: query
-      required: true
-      schema:
-        $ref: '#/components/schemas/PayPurposeCode'
     PayRequestIdParameter:
       name: payRequestId
       in: path
@@ -35921,7 +36196,7 @@ components:
     PurposeParameter:
       name: purpose
       in: query
-      required: false
+      required: true
       description: >-
         2-digit code from [Permissible Purpose
         Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/permissible-purpose-codes/),
@@ -35929,7 +36204,7 @@ components:
         retrieving CRA reports.
       schema:
         $ref: '#/components/schemas/PurposeCode'
-      example: '3F'
+      example: '1P'
     ReportIdParameter:
       name: reportId
       in: path
@@ -36005,8 +36280,8 @@ components:
       description: |
         Represents the index of the first record to return within a batch of `limit`.
 
-        Example: 
-          - `limit=15&start=1`; records 1–15 
+        Example:
+          - `limit=15&start=1`; records 1–15
           - `limit=15&start=16`; records 16–30
       schema:
         type: integer
@@ -36055,29 +36330,6 @@ components:
         format: int32
         default: 1
         example: 20
-    SettlementAmountParameter:
-      description: The transaction amount in USD $.
-      name: settlementAmount
-      in: query
-      required: true
-      schema:
-        $ref: '#/components/schemas/SettlementAmount'
-      example: 10.05
-    SettleByDateParameter:
-      description: |-
-        The expected date that the funds, from the consumer’s account, will be moved to the receiving account.
-
-        `settleByDate` in ISO 8601 date format (YYYY-MM-DD).
-        `settleByDate` dictates the number of days the model responds with. The response can range from 3-10 days, including `day0`. Details explained below:
-        1. If `settleByDate` is 9 or more days out from today, the response includes 10 days of data, `day0` through `day9`.
-        2. If `settleByDate` is between 3 and 8 days out from today, the response includes 4-9 days of data, `day3-8`.
-        3. If `settleByDate` is between today and 2 days out from today, the response includes 3 days of data, `day0` through `day2`.
-      name: settleByDate
-      in: query
-      required: true
-      schema:
-        $ref: '#/components/schemas/SettleByDate'
-      example: '2023-03-30'
     ProductTypesParameter:
       name: type
       in: query
@@ -36927,14 +37179,35 @@ components:
           $ref: '#/components/schemas/Age'
       type: object
     ForesightAnalyticsReportFirstThirdPartyConstraints:
-      allOf:
-        - $ref: '#/components/schemas/ForesightAnalyticsReportConstraints'
-        - type: object
-          properties:
-            customerId:
-              $ref: '#/components/schemas/NumericCustomerId'
-            externalCustomerId:
-              $ref: '#/components/schemas/ExternalCustomerId'
+      type: object
+      properties:
+        analyticsReportData:
+          $ref: '#/components/schemas/ForesightAnalyticsReportData'
+        accountIds:
+          $ref: '#/components/schemas/ReportAccountIdsString'
+        externalAccountIds:
+          $ref: '#/components/schemas/ReportExternalAccountIdsString'
+        fromDate:
+          $ref: '#/components/schemas/UnixDate'
+        customerId:
+          $ref: '#/components/schemas/NumericCustomerId'
+        externalCustomerId:
+          $ref: '#/components/schemas/ExternalCustomerId'
+    ForesightAnalyticsReportFirstThirdPartyConstraintsOut:
+      type: object
+      properties:
+        analyticsReportData:
+          $ref: '#/components/schemas/ForesightAnalyticsReportData'
+        accountIds:
+          $ref: '#/components/schemas/ReportAccountIds'
+        externalAccountIds:
+          $ref: '#/components/schemas/ReportExternalAccountIds'
+        fromDate:
+          $ref: '#/components/schemas/UnixDate'
+        customerId:
+          $ref: '#/components/schemas/NumericCustomerId'
+        externalCustomerId:
+          $ref: '#/components/schemas/ExternalCustomerId'
     PaymentRiskInsightsReportConstraints:
       type: object
       properties:
@@ -37433,6 +37706,10 @@ components:
           type: number
           description: The available balance for the account
           example: 1000
+    ExternalAccountId:
+      type: string
+      description: An alphanumeric external account ID
+      example: 'MjMxMjM0MjE0MTQxMzQyNA=='
     AccountDetailsTxBased:
       type: object
       allOf:
@@ -37486,6 +37763,12 @@ components:
           $ref: '#/components/schemas/Address'
         asOfDate:
           $ref: '#/components/schemas/UnixDate'
+        lineOfBusiness:
+          $ref: '#/components/schemas/CustomerLineOfBusiness'
+        lineOfBusinessSource:
+          $ref: '#/components/schemas/CustomerLineOfBusinessSource'
+        lineOfBusinessConfidenceScore:
+          $ref: '#/components/schemas/CustomerLineOfBusinessConfidenceScore'
       description: Owner of a customer account
     AddressScore:
       properties:
@@ -38303,7 +38586,7 @@ components:
       description: >-
         The status of the most recent aggregation attempt (see [Aggregation
         Status
-        Codes](https://developer.mastercard.com/open-finance-us/documentation/products/manage/account-aggregation/#aggregation-status-codes)).
+        Codes](https://developer.mastercard.com/open-finance-us/documentation/errors/account-errors/#aggregation-status-codes)).
         Won't be present until you have run your first aggregation for the
         account.
     PaymentRiskInsightsReportAck:
@@ -38368,7 +38651,7 @@ components:
             reportPin:
               $ref: '#/components/schemas/ReportPin'
             constraints:
-              $ref: '#/components/schemas/ForesightAnalyticsReportFirstThirdPartyConstraints'
+              $ref: '#/components/schemas/ForesightAnalyticsReportFirstThirdPartyConstraintsOut'
     AnalyticsReportAck:
       required:
         - id
@@ -38964,8 +39247,6 @@ components:
         - realAccountNumberLast4
         - availableBalance
         - availableBalanceDate
-        - clearedBalance
-        - clearedBalanceDate
         - aggregationStatusCode
         - currency
       type: object
@@ -41368,6 +41649,31 @@ components:
       description: A generated Connect URL
       example: >-
         https://connect2.finicity.com?customerId=5025024821&institutionId=102105&origin=url&partnerId=2445583925753&signature=b5667164db7a9a0007b59267785c996ca3bc9ce97f2e72c98099cead76edfad9&timestamp=1648050761908&ttl=1648057961908&type=lite&webhookContentType=application%2Fjson
+    GlobalHostLink:
+      type: object
+      description: Contains URL to launch Global Host
+      properties:
+        link:
+          type: string
+          format: uri
+          description: Web URL to launch Global Host
+          example: https://app.openfinance.mastercard.com/connect/app/instant-onboarding?flowId=26a8e811-bd36-41b1-9c0b-3c5be353e12d'
+    ConnectGenerateInstantOnboarding:
+      type: object
+      required:
+        - customerId
+        - partnerId
+      properties:
+        partnerId:
+          description: A Finicity partner ID
+          type: string
+          example: '12221282'
+        customerId:
+          $ref: '#/components/schemas/CustomerId'
+        redirectUri:
+          $ref: '#/components/schemas/RedirectUri'
+        experience:
+          $ref: '#/components/schemas/Experience'
     ConnectParameters:
       required:
         - partnerId
@@ -41668,14 +41974,6 @@ components:
           $ref: '#/components/schemas/StringUnixDate'
         lastModifiedDate:
           $ref: '#/components/schemas/StringUnixDate'
-    CompositeScore:
-      type: integer
-      format: int32
-      minimum: 0
-      maximum: 100
-      description: |-
-        A risk score from 0-100 that indicates the likelihood of return risk, where a higher score indicates a higher likelihood of settlement or lower likelihood of return.
-      example: 6
     CustomerAccount:
       description: >-
         An account represents a bank account such as a checking or savings that
@@ -41739,6 +42037,12 @@ components:
           $ref: '#/components/schemas/CustomerLastUpdatedDate'
         marketSegment:
           $ref: '#/components/schemas/CustomerAccountMarketSegment'
+        lineOfBusiness:
+          $ref: '#/components/schemas/CustomerLineOfBusiness'
+        lineOfBusinessSource:
+          $ref: '#/components/schemas/CustomerLineOfBusinessSource'
+        lineOfBusinessConfidenceScore:
+          $ref: '#/components/schemas/CustomerLineOfBusinessConfidenceScore'
         currency:
           $ref: '#/components/schemas/Currency'
         lastTransactionDate:
@@ -41815,11 +42119,36 @@ components:
       description:
         'The market segment of the account. Possible values: personal, business'
       example: personal
+    CustomerLineOfBusiness:
+      type: string
+      description: >-
+        Specifies if the account is personal, business, or unknown.  Note: this
+        field is intended to indicate what the account is registered as with the
+        financial institution, not indicating how the account is used.
+      example: PERSONAL
+    CustomerLineOfBusinessSource:
+      type: string
+      description: >-
+        Indicates whether the lineOfBusiness value was provided directly by the
+        financial institution or inferred by Mastercard using analytical models.
+      example: MASTERCARD
+    CustomerLineOfBusinessConfidenceScore:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: >-
+        Indicates the confidence level of the lineOfBusiness value.  A score of
+        1 is expected when the value is provided by the financial institution;
+        0.90–0.99 indicates high confidence;
+        0.60–0.89 indicates medium confidence;
+        0.00–0.59 indicates low confidence, where additional verification is
+        recommended.
+      example: 0.9
     CustomerAccountDetail:
       description: >-
         Additional customer account details. Not all data points will return for
         each account type. You can see the account type that each data point
-        will return for in descriptions. The data point are also subject to
+        will return for in descriptions. The data points are also subject to
         availability by the institution.
       type: object
       properties:
@@ -42633,17 +42962,15 @@ components:
         A customer ID. See Add Customer API for how to create a customer ID.
       example: '1005061234'
     AuthorizationStartDate:
-      type: integer
-      format: int64
-      description: Authorization start date and time in epoch format.
-      example: 1541030399
+      type: string
+      description: Authorization start date and time in ISO 8601 format.
+      example: 2024-01-01T16:11:23.20Z
     AuthorizationEndDate:
-      type: integer
-      format: int64
+      type: string
       description:
-        Authorization end date and time in epoch format (not used if
+        Authorization end date and time in ISO 8601 format (not used if
         AuthorizationExpires is false).
-      example: 1641030399
+      example: 2024-01-01T16:11:23.20Z
     AuthorizationExpires:
       type: boolean
       description:
@@ -43144,7 +43471,21 @@ components:
       required:
         - payFeedbacks
     PayFeedbackItem:
-      description: A single payment feedback item.
+      description: |
+        A single payment feedback item. Field applicability is enforced by
+        server-side validation.
+
+        Settlement rules:
+        - If settled=Y, settledDate is required; returnDate and returnReason
+          must be absent or ignored.
+        - If settled=N, returnDate and returnReason are required; settledDate
+          must be absent or ignored.
+
+        Product rules:
+        - PSI requires payReqId and initiationAmount; accountId,
+          accountNumberLast4, and routingNumber must not be present.
+        - ACH requires accountId; payReqId must not be present;
+          initiationAmount is optional.
       type: object
       properties:
         product:
@@ -43152,6 +43493,7 @@ components:
           type: string
           enum:
             - PSI
+            - ACH
           example: PSI
         partnerId:
           description: Partner ID provided by Mastercard.
@@ -43207,14 +43549,42 @@ components:
           type: string
           example: R10
         initiationAmount:
-          description: Transaction initiation amount.
+          description: >-
+            Transaction initiation amount. Required if product=PSI; optional if
+            product=ACH.
           type: number
           format: double
           example: 250.75
         payReqId:
-          description: Pay Request ID.
+          description: >-
+            Pay Request ID. Required if product=PSI; must not be present if
+            product=ACH.
           type: string
           example: '123456789'
+        accountId:
+          description: >-
+            Account identifier. Required if product=ACH; must not be present if
+            product=PSI.
+          type: string
+          example: '789456123'
+        accountNumberLast4:
+          description: >-
+            Last four digits of bank account number. Optional if product=ACH;
+            must not be present if product=PSI.
+          type: string
+          minLength: 4
+          maxLength: 4
+          pattern: '^[0-9]{4}$'
+          example: '4567'
+        routingNumber:
+          description: >-
+            Bank routing number. Optional if product=ACH; must not be present if
+            product=PSI.
+          type: string
+          minLength: 1
+          maxLength: 20
+          pattern: '^[0-9]{1,20}$'
+          example: '021000021'
       additionalProperties: false
       required:
         - product
@@ -43358,10 +43728,10 @@ components:
           type: object
           description: >-
             An error code (can be returned as a number or a string). Useful
-            links: [Common API Status
-            Codes](https://developer.mastercard.com/open-finance-us/documentation/errors/best-practices/#common-api-status-codes),
+            links: [Error
+            Handling](https://developer.mastercard.com/open-finance-us/documentation/errors),
             [Aggregation Status
-            Codes](https://developer.mastercard.com/open-finance-us/documentation/products/manage/account-aggregation/#aggregation-status-codes).
+            Codes](https://developer.mastercard.com/open-finance-us/documentation/errors/account-errors/#aggregation-status-codes).
           example: '10001'
         status:
           type: string
@@ -43412,10 +43782,10 @@ components:
           type: object
           description: >-
             An error code (can be returned as a number or a string). Useful
-            links: [Common API Status
-            Codes](https://developer.mastercard.com/open-finance-us/documentation/errors/best-practices/#common-api-status-codes),
+            links: [Error
+            Handling](https://developer.mastercard.com/open-finance-us/documentation/errors),
             [Aggregation Status
-            Codes](https://developer.mastercard.com/open-finance-us/documentation/products/manage/account-aggregation/#aggregation-status-codes).
+            Codes](https://developer.mastercard.com/open-finance-us/documentation/errors/account-errors/#aggregation-status-codes).
           example: '10001'
         title:
           type: string
@@ -43633,143 +44003,6 @@ components:
         Comprehensive identity risk score with a higher score indicating a
         riskier account sign-up.
       example: 275
-    Indicator:
-      type: object
-      properties:
-        potentialSettlementDate:
-          $ref: '#/components/schemas/PotentialSettlementDate'
-        compositeScore:
-          $ref: '#/components/schemas/CompositeScore'
-        scoreIndicator:
-          $ref: '#/components/schemas/ScoreIndicator'
-        reasons:
-          $ref: '#/components/schemas/ReasonItem'
-      required:
-        - potentialSettlementDate
-        - compositeScore
-        - scoreIndicator
-        - reasons
-    IndicatorsByDay:
-      type: array
-      description:
-        An Array of 3-10 days, providing the potentialSettlementDate,
-        compositeScore, scoreIndicator, and reasons.
-      items:
-        $ref: '#/components/schemas/Indicator'
-      minItems: 3
-      maxItems: 10
-    PaymentSuccessIndicator:
-      type: object
-      properties:
-        code:
-          type: string
-          description: PSI error code for this scenario
-          example: '10001'
-        message:
-          type: string
-          description: Detailed reason about the source of the error
-          example: Account Error - use different account
-        customerId:
-          $ref: '#/components/schemas/CustomerId'
-        accountId:
-          $ref: '#/components/schemas/AccountId'
-        payReqId:
-          type: string
-          description:
-            The unique ID that represents the response generated for that
-            specific, customer, account, and transaction.
-          example: '453752752892280957'
-        settleByDate:
-          $ref: '#/components/schemas/SettleByDate'
-        settlementAmount:
-          $ref: '#/components/schemas/SettlementAmount'
-        availableBalance:
-          type: number
-          description: >-
-            The available balance provided, by the consumer’s financial
-            institution, at the time of the request.
-          example: 315.01
-        indicatorsByDay:
-          $ref: '#/components/schemas/IndicatorsByDay'
-      required:
-        - customerId
-        - accountId
-        - payReqId
-        - settleByDate
-        - settlementAmount
-        - availableBalance
-        - indicatorsByDay
-    ReasonItem:
-      type: object
-      description:
-        A collection of 8 reason codes, with a score ranging from 0-100, that
-        explains the drivers that caused the score.
-      properties:
-        recentBalance:
-          description: Evaluates the available balance in an account.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 78
-        balanceHistory:
-          description: Evaluates balance trends in the account.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 23
-        nsfHistory:
-          description: Evaluates the number of NSF occurrences in the account.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 40
-        recentNsfHistory:
-          description: Evaluates the recent NSF occurrences in the account.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 34
-        recurringNsf:
-          description:
-            Evaluates the frequency of NSF occurrences in the account.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 34
-        spendHistory:
-          description: Evaluates the trends in spend activity in the account.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 44
-        depositHistory:
-          description:
-            Evaluates the trends of the consumer's permissioned account deposit
-            over a period of time.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 10
-        transactionAmount:
-          description: Evaluates the settlementAmount.
-          type: integer
-          minimum: 0
-          maximum: 100
-          example: 65
-      required:
-        - balanceHistory
-        - depositHistory
-        - nsfHistory
-        - recentBalance
-        - recentNsfHistory
-        - recurringNsf
-        - spendHistory
-        - transactionAmount
-    PotentialSettlementDate:
-      type: string
-      format: date
-      description: The date for all days included in the response.
-      example: '2023-03-30'
     SettleByDate:
       type: string
       format: date
@@ -43932,6 +44165,8 @@ components:
         - accountId
         - requestDate
         - transaction
+        - nsfReturnRisk
+        - unauthorizedReturnRisk
     PaymentSuccessIndicators:
       description:
         A Payment Success Indicators score response, indicating how likely a
@@ -43970,6 +44205,8 @@ components:
         - accountId
         - requestDate
         - transaction
+        - nsfReturnRisk
+        - unauthorizedReturnRisk
     FcraNsfReturnRisk:
       description:
         The result or error occurred during the execution of the nsf return risk
@@ -44170,20 +44407,6 @@ components:
         Times](https://docs.finicity.com/endpoint-syntax-and-format/).
       format: int64
       example: 1607450357
-    SettlementAmount:
-      type: number
-      description: >-
-        The transaction amount in USD $.
-      example: 10.05
-    PayPurposeCode:
-      type: string
-      description: >-
-        The 2-digit code (1P) assigned to indicate the intended purpose. 1P
-        represents the following permissible purpose: “Determine whether a
-        consumers payment method may be accepted or authorized”, which falls
-        under the “Legitimate Business Need” permissible purpose under section
-        604 of the FCRA.
-      example: '1P'
     IdentityRiskReasonCode:
       type: string
       description: >-
@@ -45599,11 +45822,11 @@ components:
           example: 2400.00
     NewConsumer:
       description: |-
-        A new consumer to be created. Along with the required fields, the following fields are conditionally required: 
-        1. **SSN & Birthday(DOB):** 
+        A new consumer to be created. Along with the required fields, the following fields are conditionally required:
+        1. **SSN & Birthday(DOB):**
             - Either `ssn` or `birthday` must be provided. Both can also be provided together.
 
-        2. **Phone & Email:** 
+        2. **Phone & Email:**
             - Either `phone` or `email` must be provided. Both can also be provided together.
       required:
         - firstName
@@ -47826,8 +48049,6 @@ components:
         - requestId
         - requesterName
         - createdDate
-        - reportRefreshNumber
-        - originalReportCreatedDate
         - title
         - type
         - status
@@ -47850,6 +48071,23 @@ components:
         A whitespace-separated list of account IDs to be included in the report
         (all accounts will be included if not set)
       example: 5011648377 5011648378 5011648379
+    ReportExternalAccountIdsString:
+      type: string
+      description: >-
+        A whitespace-separated list of external account IDs (1st party data) to
+        be included in the report constraint (all accounts will be included if
+        not set)
+      example: 5011648377 MjMxMjM0MjE0MTQxMzQyNA==
+    ReportExternalAccountIds:
+      description: >-
+        An array of external account IDs (1st party data) to be included in the
+        report (all accounts will be included if not set)
+      type: array
+      items:
+        $ref: '#/components/schemas/ExternalAccountId'
+      example:
+        - '5011648377'
+        - 'MjMxMjM0MjE0MTQxMzQyNA=='
     ReportCustomField:
       type: object
       properties:
@@ -48478,15 +48716,6 @@ components:
         institution, it cannot exceed 10 numerical digits.
       format: int64
       example: 490535
-    ScoreIndicator:
-      type: string
-      description:
-        '`scoreIndicator` conveys the `compositeScore`, projecting 3 possible
-        values: "Highly Likely to Settle", "Likely to Settle", and "Less Likely
-        to Settle"'
-      example: Likely to Settle
-      minLength: 1
-      maxLength: 50
     SecurityIdType:
       type: string
       description: >-
@@ -49383,34 +49612,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Transaction'
-        dailyBalances:
-          description:
-            Array of daily beginning and ending account balances for each day
-            that transactions are recorded
-          type: array
-          items:
-            $ref: '#/components/schemas/DailyBalance'
-    DailyBalance:
-      required:
-        - date
-        - beginning
-        - ending
-      type: object
-      properties:
-        date:
-          $ref: '#/components/schemas/UnixDate'
-        beginning:
-          $ref: '#/components/schemas/Beginning'
-        ending:
-          $ref: '#/components/schemas/Ending'
-    Beginning:
-      type: number
-      description: Beginning daily account balance
-      example: 1000.00
-    Ending:
-      type: number
-      description: Ending daily account balance.
-      example: 983.96
     TransactionsFromDate:
       type: string
       description:
@@ -49636,7 +49837,12 @@ components:
     FindTransactionConstraints:
       description: >-
         Parameters used to return transactions matching the given criteria. The
-        presence of multiple parameters will be treated as an **AND**  function.
+        presence of multiple parameters (`findTransactionDescriptionMemo`,
+        `findTransactionAmountFrom`, `findTransactionAmountTo` and
+        `findTransactionCategory`) will be treated as an **AND**  function.
+        `includeTransactionIds` is treated as an **OR** against the result of
+        those parameters, so a transaction whose ID is submitted is always
+        included, even if it does not match the other parameters.
       type: object
       properties:
         findTransactionDescriptionMemo:
@@ -49647,6 +49853,23 @@ components:
           $ref: '#/components/schemas/FindTransactionAmountTo'
         findTransactionCategory:
           $ref: '#/components/schemas/FindTransactionCategory'
+        includeTransactionIds:
+          $ref: '#/components/schemas/IncludeTransactionIds'
+    IncludeTransactionIds:
+      type: array
+      description: >-
+        Allows the user to submit specific transaction IDs that should be
+        included in the generated report. Max # of transactions 200. A request
+        with more than 200 IDs is rejected with a `400` error. If only some, or
+        none, of the submitted IDs are located, the report is still generated
+        successfully and an object describing the missing transactions is added
+        to the `errors` array of the report.
+      maxItems: 200
+      items:
+        type: string
+      example:
+        - '100001490719'
+        - '100001490897'
     FindTransactionAmountTo:
       type: number
       description: >
@@ -49661,8 +49884,7 @@ components:
       type: array
       description: >
         An array of **categories** to return transactions with an exact match to
-        the array of **category**. Limit of 10.
-      maxItems: 10
+        the array of **category**.
       items:
         type: string
       example:
@@ -53122,7 +53344,7 @@ components:
             These are a subset of 'Entities' flagged as third-party. Values are
             distinct from and do not overlap with 'Entities' list.
           allOf:
-            - $ref: '#/components/schemas/Entities'
+            - $ref: '#/components/schemas/ThirdParties'
         thirdPartyCategories:
           type: array
           description:
@@ -53317,6 +53539,60 @@ components:
             minimum: 0
             maximum: 100.0
             example: 18.95
+    ThirdParties:
+      description:
+        Third-party entities associated with the transaction, distinct from
+        those in 'entities'.
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+            description: ID of the entity (entities).
+            minLength: 1
+            maxLength: 100
+            example: 'MTc5Mzc2OTMzNjA3NTE5NDM2OA=='
+          name:
+            type: string
+            description: Name of the entity (entities).
+            minLength: 1
+            maxLength: 100
+            example: 'Mastercard'
+          group:
+            type: string
+            description: Group of the entity (entities).
+            minLength: 1
+            maxLength: 100
+            example: 'Financial Services'
+          category:
+            type: string
+            description: Category of the entity (entities).
+            minLength: 1
+            maxLength: 100
+            example: 'Payment Network'
+          website:
+            type: string
+            description: Website of the involved entity.
+            minLength: 1
+            maxLength: 100
+            example: 'https://mastercard.com/'
+          logoUrl:
+            type: string
+            description: Logo of the involved entity.
+            minLength: 1
+            maxLength: 500
+            example: 'https://institution-branding-assets-cf.openbanking.mastercard.com/MTc5Mzc2OTMzNjA3NTE5NDM2OA==/logo.svg'
+          entityStandardizationConfidenceScore:
+            type: number
+            format: double
+            description:
+              A confidence score indicating how confidently the found entity's
+              name has been standardized to its canonical form. If no score is
+              returned, the entity has not been standardized.
+            minimum: 0
+            maximum: 100.0
+            example: 100.0
     InputMerchantInformation:
       description:
         InputMerchantInformation is an object containing merchant details in the
@@ -53399,10 +53675,6 @@ components:
           minLength: 0
           maxLength: 256
           example: 'FAST FOOD RESTAURANTS'
-    ShowDailyBalance:
-      type: boolean
-      example: true
-      default: false
     Fields:
       type: string
       description: Mention API fields that needs to be fetched
@@ -53482,6 +53754,12 @@ components:
           $ref: '#/components/schemas/InstitutionName'
         institutionLoginId:
           $ref: '#/components/schemas/NumericInstitutionLoginId'
+        lineOfBusiness:
+          $ref: '#/components/schemas/CustomerLineOfBusiness'
+        lineOfBusinessSource:
+          $ref: '#/components/schemas/CustomerLineOfBusinessSource'
+        lineOfBusinessConfidenceScore:
+          $ref: '#/components/schemas/CustomerLineOfBusinessConfidenceScore'
         accountDetails:
           $ref: '#/components/schemas/AccountSimpleDetails'
         balanceDetails:
@@ -53597,8 +53875,6 @@ components:
       required:
         - availableBalance
         - availableBalanceDate
-        - clearedBalance
-        - clearedBalanceDate
         - aggregationStatusCode
         - currency
       type: object
@@ -54547,23 +54823,23 @@ components:
     TransactionRefreshRequestStatus:
       type: string
       description: >-
-        This is the request status, supported request statuses are:  
-          * NEW  
-          * IN_PROGRESS  
-          * COMPLETED  
+        This is the request status, supported request statuses are:
+          * NEW
+          * IN_PROGRESS
+          * COMPLETED
           * FAILED
       example: IN_PROGRESS
     TransactionRefreshMode:
       type: string
       description: >-
         Specifies the type of transaction refresh to perform, defaults to
-        'standard'. Supported modes are,  
+        'standard'. Supported modes are,
           * standard - Triggers a standard refresh. The system will fetch
         transactions for a default period (6 months), fromDate and toDate will
-        be ignored if provided  
+        be ignored if provided
           * historic - Triggers a historic load. The system will fetch
         transactions for an extended period (2 years), fromDate and toDate will
-        be ignored if provided  
+        be ignored if provided
           * custom - Triggers a refresh for a custom period starting from the
         provided fromDate. The fromDate field must be provided in the request if
         this mode is selected and the current date will be set as toDate if no
@@ -54589,10 +54865,10 @@ components:
     InitiateNewTransactionRefresh:
       type: object
       description: >-
-        New transaction refresh request:  
+        New transaction refresh request:
          * Request must contain at least `institutionLoginId` OR
         `accountIds`, but not both
-         * "standard" is default mode  
+         * "standard" is default mode
          * `fromDate` & `toDate` are only required and considered when mode is
         "custom"
       properties:
