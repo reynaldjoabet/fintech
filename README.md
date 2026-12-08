@@ -918,30 +918,30 @@ The Root has an RSA key, so everything the Root signs carries an RSA signature �
 Certificate ::= SEQUENCE {
     tbsCertificate ::= SEQUENCE {
         version, serialNumber,
-     ①  signature            AlgorithmIdentifier,  ← "sha256WithRSAEncryption"
+     1  signature            AlgorithmIdentifier,  ← "sha256WithRSAEncryption"
         issuer, validity, subject,                    offset 37 — INSIDE the
-     ②  subjectPublicKeyInfo ::= SEQUENCE {           signed region
+     2  subjectPublicKeyInfo ::= SEQUENCE {           signed region
             algorithm        AlgorithmIdentifier,  ← "id-ecPublicKey"
             subjectPublicKey BIT STRING              offset 139 — the leaf's
         },                                           own key
         extensions
     },                          ─── everything above is what gets signed ───
-     ③ signatureAlgorithm       AlgorithmIdentifier,  ← "sha256WithRSAEncryption"
+     3 signatureAlgorithm       AlgorithmIdentifier,  ← "sha256WithRSAEncryption"
         signatureValue          BIT STRING              offset 296 — OUTSIDE
 }                                                       the signed region
 ```
 The signed part is `tbsCertificate` only, not the whole `Certificate`.
-`① and ③ both describe the issuer. ② describes the subject`.
+`(1) and (3) both describe the issuer. (2) describes the subject`.
 
-Why duplicate ① and ③? A parser needs to know which algorithm to use before it can verify anything — that's ③, sitting outside the signature so it's readable immediately. But a field outside the signature is unprotected: an attacker can edit it freely. So the same value is also placed inside the signed region as ①, where tampering breaks the signature.
+Why duplicate (1) and (3)? A parser needs to know which algorithm to use before it can verify anything — that's (3), sitting outside the signature so it's readable immediately. But a field outside the signature is unprotected: an attacker can edit it freely. So the same value is also placed inside the signed region as (1), where tampering breaks the signature.
 
-RFC 5280 requires them to be identical, and a verifier must reject the certificate if they differ. That check blocks algorithm substitution attacks — an attacker rewriting ③ to name a weaker algorithm, or one whose parameters they can manipulate, hoping the verifier follows the unprotected hint.
+RFC 5280 requires them to be identical, and a verifier must reject the certificate if they differ. That check blocks algorithm substitution attacks — an attacker rewriting (3) to name a weaker algorithm, or one whose parameters they can manipulate, hoping the verifier follows the unprotected hint.
 
 ```sh
 BASE64URL(protected header) . BASE64URL(payload) . BASE64URL(signature)
 └──────────────── signing input ────────────────┘   └── not covered ──┘
 ```
-The signature covers the header and payload; it obviously can't cover itself. And the reason alg lives in the protected header rather than an unprotected one is identical to the reason for ① — an algorithm identifier outside the signed region is attacker-controlled, which is the root of the whole `alg: none` and `RS256→HS256` confusion family of attacks.
+The signature covers the header and payload; it obviously can't cover itself. And the reason alg lives in the protected header rather than an unprotected one is identical to the reason for (1) — an algorithm identifier outside the signed region is attacker-controlled, which is the root of the whole `alg: none` and `RS256→HS256` confusion family of attacks.
 
 So an entity statement in OpenID Federation, a JWT from `PrivateKeyJWT.java`, and an X.509 certificate all share one shape: a signed payload wrapped in an unsigned envelope that carries the signature, with the algorithm identifier duplicated inside the signed region so it can't be swapped.
 
