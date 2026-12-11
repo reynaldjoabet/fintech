@@ -76,8 +76,7 @@ object AccountsAndTransactionsExample {
       toDate = toDate.getEpochSecond,
       start = Some(start),
       limit = Some(PageSize),
-      sort = Some("desc"),
-      showDailyBalance = Some(true)
+      sort = Some("desc")
     )
 
     session.send(request).body match {
@@ -124,14 +123,6 @@ object AccountsAndTransactionsExample {
 
     if (byCategory.nonEmpty)
       println(s"  categories: ${byCategory.map((name, count) => s"$name x$count").mkString(", ")}")
-
-    transactions.dailyBalances.foreach { balances =>
-      balances.headOption.foreach(balance =>
-        println(
-          f"  daily balance on ${Instant.ofEpochSecond(balance.date)}: ${balance.ending}%,.2f"
-        )
-      )
-    }
   }
 
 }

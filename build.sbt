@@ -212,9 +212,9 @@ lazy val testkit = project
 
 // ==================== EXAMPLES ======================
 // Runnable usage examples for the generated finicity client. Kept out of the
-// codegen module on purpose: that module sets unmanagedSourceDirectories to
-// empty (the generator owns its tree), so hand-written sources have to live
-// here. Not published; run with `examples/runMain finicity.examples.<Name>`.
+// codegen module on purpose: the generator owns that module's source tree, so
+// hand-written sources have to live here. Not published; run with
+// `examples/runMain finicity.examples.<Name>`.
 lazy val examples = project
   .in(file("modules/examples"))
   .settings(prodSettings, name := "examples", publish / skip := true)
@@ -393,7 +393,14 @@ def codegenModule(pkg: String): Project =
         Dependencies.sttp.jsoniter ++ Dependencies.json.jsoniter ++ Dependencies.json.jsoniterCirce
     )
 
+// The generated client is checked in and compiled as ordinary sources: compiling (or an IDE
+// build import) never regenerates it. Regenerate on purpose with the openapi-generator CLI and
+// modules/finicity-codegen/config.json.
 lazy val `finicity-codegen` = codegenModule("finicity")
+  .settings(
+    Compile / sourceGenerators           := Nil,
+    Compile / unmanagedSourceDirectories := Seq(baseDirectory.value / "src/main/scala")
+  )
 
 lazy val `clickbank-codegen` = codegenModule("clickbank")
   .settings(
