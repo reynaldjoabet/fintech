@@ -18,11 +18,10 @@ import finicity.models.PortfolioSummaryForSinglePortfolio
 import finicity.models.PortfolioWithConsumerSummary
 import finicity.models.SecurityFreezeErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,8 +69,8 @@ case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: Strin
    * @param portfolioId A portfolio ID with the portfolio version number. Using the portfolio number without a version number will return the most recently generated reports.
    */
   def getPortfolioByConsumer(consumerId: String, portfolioId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PortfolioWithConsumerSummary]] =
-    val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, PathStyleFormat.SIMPLE, false)
-    val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, PathStyleFormat.SIMPLE, false)
+    val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
+    val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v1", "consumers", consumerIdPathParam, "portfolios", portfolioIdPathParam)
 
@@ -99,8 +98,8 @@ case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: Strin
    * @param portfolioId A portfolio ID with the portfolio version number. Using the portfolio number without a version number will return the most recently generated reports.
    */
   def getPortfolioByCustomer(customerId: String, portfolioId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PortfolioSummary]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v1", "customers", customerIdPathParam, "portfolios", portfolioIdPathParam)
 
@@ -127,7 +126,7 @@ case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: Strin
    * @param portfolioId A portfolio ID
    */
   def getPortfolioByPathParamPortFolioID(portfolioId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PortfolioSummaryForSinglePortfolio]] =
-    val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, PathStyleFormat.SIMPLE, false)
+    val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v1", "portfolios", portfolioIdPathParam)
 

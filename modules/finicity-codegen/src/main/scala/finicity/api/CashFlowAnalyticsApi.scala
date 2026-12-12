@@ -16,11 +16,10 @@ import finicity.models.AnalyticsReportConstraints
 import finicity.models.ErrorMessage
 import finicity.models.SecurityFreezeErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,11 +69,11 @@ case class CashFlowAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateCashflowAnalyticsReport(customerId: String, userType: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val userTypePathParam = ParamEncoding.path("userType", userType, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "reports", "cashflow-analytics", "userTypes", userTypePathParam)
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)

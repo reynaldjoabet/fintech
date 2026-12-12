@@ -24,7 +24,7 @@ case class TransferDepositSwitchParameters(
   @named("serviceAgreement") serviceAgreement: Option[ServiceAgreement] = scala.None,
   @named("external") external: Option[ExternalTransferDetails] = scala.None,
   /* By default, the Connect Transfer application is in English. You don't need to pass this parameter unless you want to translate Connect Transfer into one of our supported languages.  * English: `en` * Spanish (United States): `es`  */
-  @named("language") language: Option[TransferDepositSwitchParametersEnums.Language] = scala.None,
+  @named("language") language: Option[TransferDepositSwitchParameters.Language] = scala.None,
   /* The publicly available URL you want to be notified with events as the user progresses through the application. See [Connect Webhook Event](https://developer.mastercard.com/open-finance-us/documentation/webhooks/webhooks-connect/) for event details. */
   @named("webhook") webhook: Option[String] = scala.None,
   /* The content type the webhook events will be sent in. Supported types: \"application/json\" and \"application/xml\". */
@@ -39,7 +39,7 @@ case class TransferDepositSwitchParameters(
   @named("experience") experience: Option[String] = scala.None
 )
 
-object TransferDepositSwitchParametersEnums:
+object TransferDepositSwitchParameters:
   enum Language:
     case `en`
     case `es`
@@ -55,4 +55,4 @@ object TransferDepositSwitchParametersEnums:
       "es",
       "unknown_default_open_api",
     )
-end TransferDepositSwitchParametersEnums
+end TransferDepositSwitchParameters

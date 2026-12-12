@@ -18,11 +18,10 @@ import finicity.models.GetUserDetails200Response
 import finicity.models.GetUserDetailsRequest
 import finicity.models.GlobalHostLink
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*

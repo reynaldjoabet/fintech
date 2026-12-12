@@ -23,5 +23,5 @@ case class ExternalTransferDetails(
   @named("context") context: Context
 )
 
-object ExternalTransferDetailsEnums:
-end ExternalTransferDetailsEnums
+object ExternalTransferDetails:
+end ExternalTransferDetails

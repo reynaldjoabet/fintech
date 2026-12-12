@@ -15,11 +15,10 @@ import finicity.models.Business
 import finicity.models.ErrorMessage
 import finicity.models.NewBusiness
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -65,7 +64,7 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param newBusiness 
    */
   def addBusinessDetails(customerId: String, newBusiness: NewBusiness)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Business]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "business-services", "customers", customerIdPathParam, "businesses")
 
@@ -91,7 +90,7 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param customerId Unique identifier of the customer
    */
   def getBusinessByCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Business]]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "business-services", "customers", customerIdPathParam, "businesses")
 
@@ -115,7 +114,7 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param businessId Unique identifier of the business
    */
   def getBusinessById(businessId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Business]]] =
-    val businessIdPathParam = ParamEncoding.path("business_id", businessId, PathStyleFormat.SIMPLE, false)
+    val businessIdPathParam = ParamEncoding.path("business_id", businessId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "business-services", "businesses", businessIdPathParam)
 
@@ -140,7 +139,7 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param newBusiness 
    */
   def updateBusiness(businessId: String, newBusiness: NewBusiness)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Business]] =
-    val businessIdPathParam = ParamEncoding.path("business_id", businessId, PathStyleFormat.SIMPLE, false)
+    val businessIdPathParam = ParamEncoding.path("business_id", businessId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "business-services", "businesses", businessIdPathParam)
 

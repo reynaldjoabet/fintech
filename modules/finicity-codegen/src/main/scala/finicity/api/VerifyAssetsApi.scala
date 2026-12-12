@@ -20,11 +20,10 @@ import finicity.models.VOAReportConstraints
 import finicity.models.VOAWithIncomeReportAck
 import finicity.models.VOAWithIncomeReportConstraints
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -73,10 +72,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generatePrequalificationCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "preQualVoa")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -105,10 +104,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generatePrequalificationNonCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "assetSummary")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -137,10 +136,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateVOAReport(customerId: String, vOAReportConstraints: VOAReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voa")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -169,10 +168,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateVOAWithIncomeReport(customerId: String, vOAWithIncomeReportConstraints: VOAWithIncomeReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAWithIncomeReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voaHistory")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)

@@ -17,11 +17,10 @@ import finicity.models.TestTxPushTransaction
 import finicity.models.TxPushSubscriptionParameters
 import finicity.models.TxPushSubscriptions
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -69,8 +68,8 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param testTxPushTransaction 
    */
   def createTxPushTestTransaction(customerId: String, accountId: String, testTxPushTransaction: TestTxPushTransaction)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedTestTxPushTransaction]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions")
 
@@ -99,8 +98,8 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param subscriptionId The subscription ID
    */
   def deleteTxPushSubscription(customerId: String, subscriptionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val subscriptionIdPathParam = ParamEncoding.path("subscriptionId", subscriptionId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val subscriptionIdPathParam = ParamEncoding.path("subscriptionId", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "subscriptions", subscriptionIdPathParam)
 
@@ -127,8 +126,8 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param accountId The account ID
    */
   def disableTxPushNotifications(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "txpush")
 
@@ -156,8 +155,8 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param txPushSubscriptionParameters 
    */
   def subscribeToTxPushNotifications(customerId: String, accountId: String, txPushSubscriptionParameters: TxPushSubscriptionParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TxPushSubscriptions]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "txpush")
 

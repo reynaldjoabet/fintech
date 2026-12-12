@@ -16,11 +16,10 @@ import finicity.models.GenerateSBCAMetricsReport200Response
 import finicity.models.LocationMatches
 import finicity.models.SBCAMetricsReportConstraints
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -67,7 +66,7 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
    * @param sBCAMetricsReportConstraints 
    */
   def generateSBCAMetricsReport(customerId: String, sBCAMetricsReportConstraints: SBCAMetricsReportConstraints)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GenerateSBCAMetricsReport200Response]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "sbca")
 
@@ -103,13 +102,13 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
   def getLocationMatches(idType: Option[String] = scala.None, idValue: Option[String] = scala.None, merchantName: Option[String] = scala.None, streetAddress: Option[String] = scala.None, city: Option[String] = scala.None, stateProvinceRegion: Option[String] = scala.None, postalCode: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LocationMatches]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "sbca", "location-matches")
-        .addQuerySegments(ParamEncoding.query("idType", idType, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("idValue", idValue, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("merchantName", merchantName, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("streetAddress", streetAddress, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("city", city, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("stateProvinceRegion", stateProvinceRegion, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("postalCode", postalCode, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("idType", idType, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("idValue", idValue, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("merchantName", merchantName, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("streetAddress", streetAddress, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("city", city, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("stateProvinceRegion", stateProvinceRegion, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("postalCode", postalCode, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

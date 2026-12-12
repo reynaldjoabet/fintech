@@ -15,11 +15,10 @@ import finicity.models.AccountOwner
 import finicity.models.AccountOwnerHolders
 import finicity.models.ErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -67,8 +66,8 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountId The account ID
    */
   def getAccountOwner(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwner]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
 
@@ -96,11 +95,11 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param metaData OBAO is a program that is being offered to Mastercard issuers where when the new account is issued a Mastercard Debit or Prepaid account. OBAO offered partners will not be charged for ACH, AOV, and Balance API.
    */
   def getAccountOwnerDetails(customerId: String, accountId: String, withInsights: Option[Boolean] = scala.None, metaData: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwnerHolders]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
-        .addQuerySegments(ParamEncoding.query("withInsights", withInsights, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("withInsights", withInsights, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

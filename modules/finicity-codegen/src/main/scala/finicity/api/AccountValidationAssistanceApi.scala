@@ -19,11 +19,10 @@ import finicity.models.MicroDepositVerification
 import finicity.models.MicroDepositVerificationError
 import finicity.models.VerifiedMicroDeposit
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -70,8 +69,8 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
    * @param accountId The account ID
    */
   def getMicroDepositsDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], MicroDepositDetails]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
 
@@ -100,7 +99,7 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
    * @param microDepositInitiation 
    */
   def initiateMicroAmountDeposits(customerId: String, microDepositInitiation: MicroDepositInitiation)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InitiatedMicroDeposit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam)
 
@@ -130,8 +129,8 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
    * @param microDepositVerification 
    */
   def verifyMicroAmountDeposits(customerId: String, accountId: String, microDepositVerification: MicroDepositVerification)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VerifiedMicroDeposit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "amounts")
 

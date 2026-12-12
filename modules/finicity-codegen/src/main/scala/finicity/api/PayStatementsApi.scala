@@ -15,11 +15,10 @@ import finicity.models.Asset
 import finicity.models.ErrorMessage
 import finicity.models.PayStatement
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -66,7 +65,7 @@ case class PayStatementsApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param payStatement 
    */
   def storeCustomerPayStatement(customerId: String, payStatement: PayStatement)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Asset]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "payStatements")
 

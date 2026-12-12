@@ -16,11 +16,10 @@ import finicity.models.CashFlowReportConstraints
 import finicity.models.ErrorMessage
 import finicity.models.SecurityFreezeErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -69,10 +68,10 @@ case class CashFlowApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateCashFlowBusinessReport(customerId: String, cashFlowReportConstraints: CashFlowReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CashFlowReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "cashFlowBusiness")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -101,10 +100,10 @@ case class CashFlowApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateCashFlowPersonalReport(customerId: String, cashFlowReportConstraints: CashFlowReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CashFlowReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "cashFlowPersonal")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)

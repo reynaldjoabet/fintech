@@ -19,11 +19,10 @@ import finicity.models.ErrorMessage
 import finicity.models.InstitutionResponse
 import finicity.models.RegisteredApplication
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -78,14 +77,14 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
   def getAppRegistrationStatus(preAppId: Option[String] = scala.None, applicationId: Option[String] = scala.None, status: Option[String] = scala.None, appName: Option[String] = scala.None, submittedDate: Option[Long] = scala.None, modifiedDate: Option[Long] = scala.None, page: Option[Int] = scala.None, pageSize: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AppStatuses]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v2", "partners", "applications")
-        .addQuerySegments(ParamEncoding.query("preAppId", preAppId, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("applicationId", applicationId, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("appName", appName, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("submittedDate", submittedDate, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("modifiedDate", modifiedDate, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("page", page, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("pageSize", pageSize, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("preAppId", preAppId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("applicationId", applicationId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("appName", appName, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("submittedDate", submittedDate, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("modifiedDate", modifiedDate, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("page", page, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("pageSize", pageSize, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -115,12 +114,12 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
   def getApplications(start: Option[Int] = scala.None, limit: Option[Int] = scala.None, preAppId: Option[Int] = scala.None, applicationId: Option[String] = scala.None, name: Option[String] = scala.None, status: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ApplicationResponse]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "applications")
-        .addQuerySegments(ParamEncoding.query("start", start, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("limit", limit, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("pre_app_id", preAppId, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("application_id", applicationId, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("name", name, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("pre_app_id", preAppId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("application_id", applicationId, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("name", name, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -147,12 +146,12 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param institutionId The financial institution id at Mastercard.
    */
   def getRegisteredInstitutions(applicationId: String, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, institutionId: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionResponse]] =
-    val applicationIdPathParam = ParamEncoding.path("application_id", applicationId, PathStyleFormat.SIMPLE, false)
+    val applicationIdPathParam = ParamEncoding.path("application_id", applicationId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "applications", applicationIdPathParam, "institutions")
-        .addQuerySegments(ParamEncoding.query("start", start, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("limit", limit, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("institution_id", institutionId, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("institution_id", institutionId, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -178,11 +177,11 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def migrateInstitutionLoginAccounts(customerId: String, institutionLoginId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "migration")
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -207,7 +206,7 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param application 
    */
   def modifyAppRegistration(preAppId: String, application: Application)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RegisteredApplication]] =
-    val preAppIdPathParam = ParamEncoding.path("preAppId", preAppId, PathStyleFormat.SIMPLE, false)
+    val preAppIdPathParam = ParamEncoding.path("preAppId", preAppId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "partners", "applications", preAppIdPathParam)
 
@@ -262,8 +261,8 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param applicationId The application ID
    */
   def setCustomerAppID(customerId: String, applicationId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val applicationIdPathParam = ParamEncoding.path("applicationId", applicationId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val applicationIdPathParam = ParamEncoding.path("applicationId", applicationId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "applications", applicationIdPathParam)
 

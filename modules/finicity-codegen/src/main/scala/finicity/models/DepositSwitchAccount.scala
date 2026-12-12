@@ -20,12 +20,12 @@ case class DepositSwitchAccount(
   @named("accountNumber") accountNumber: String,
   /* Code used to identify the financial institution also known as the bank routing number */
   @named("bankIdentifier") bankIdentifier: String,
-  @named("type") `type`: DepositSwitchAccountEnums.Type,
+  @named("type") `type`: DepositSwitchAccount.Type,
   /* The title of the account */
   @named("title") title: Option[String] = scala.None
 )
 
-object DepositSwitchAccountEnums:
+object DepositSwitchAccount:
   enum Type:
     case `checking`
     case `savings`
@@ -41,4 +41,4 @@ object DepositSwitchAccountEnums:
       "savings",
       "unknown_default_open_api",
     )
-end DepositSwitchAccountEnums
+end DepositSwitchAccount

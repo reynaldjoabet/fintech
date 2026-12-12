@@ -19,11 +19,10 @@ import finicity.models.GetInstitutionsByRoutingNumber200Response
 import finicity.models.InstitutionWrapper
 import finicity.models.Institutions
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -74,11 +73,11 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def getCertifiedInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutions]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "institution", "v2", "certifiedInstitutions")
-        .addQuerySegments(ParamEncoding.query("search", search, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("start", start, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("limit", limit, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("supportedCountries", supportedCountries, FormStyleFormat.FORM, false))
+        .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("supportedCountries", supportedCountries, ParamStyle.FORM, false))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -107,11 +106,11 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def getCertifiedInstitutionsWithRSSD(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutionsWithRssd]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "institution", "v2", "certifiedInstitutions", "rssd")
-        .addQuerySegments(ParamEncoding.query("search", search, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("start", start, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("limit", limit, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("supportedCountries", supportedCountries, FormStyleFormat.FORM, false))
+        .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("supportedCountries", supportedCountries, ParamStyle.FORM, false))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -135,7 +134,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param institutionId The institution ID
    */
   def getInstitution(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionWrapper]] =
-    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, PathStyleFormat.SIMPLE, false)
+    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "institution", "v2", "institutions", institutionIdPathParam)
 
@@ -161,7 +160,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param institutionId The institution ID
    */
   def getInstitutionBranding(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BrandingWrapper]] =
-    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, PathStyleFormat.SIMPLE, false)
+    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "institution", "v2", "institutions", institutionIdPathParam, "branding")
 
@@ -192,11 +191,11 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def getInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Institutions]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "institution", "v2", "institutions")
-        .addQuerySegments(ParamEncoding.query("search", search, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("start", start, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("limit", limit, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("type", `type`, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("supportedCountries", supportedCountries, FormStyleFormat.FORM, false))
+        .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("supportedCountries", supportedCountries, ParamStyle.FORM, false))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -220,7 +219,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param routingNumber Institution routing number
    */
   def getInstitutionsByRoutingNumber(routingNumber: Int)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetInstitutionsByRoutingNumber200Response]] =
-    val routingNumberPathParam = ParamEncoding.path("routing_number", routingNumber, PathStyleFormat.SIMPLE, false)
+    val routingNumberPathParam = ParamEncoding.path("routing_number", routingNumber, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "institution", "v1", "institutions", "routingNumber", routingNumberPathParam)
 

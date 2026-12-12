@@ -15,11 +15,10 @@ import finicity.models.CustomerAccountSimple
 import finicity.models.CustomerAccountsSimple
 import finicity.models.ErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -66,8 +65,8 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param accountId The account ID
    */
   def getCustomerAccountSimple(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountSimple]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "simple")
 
@@ -94,8 +93,8 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param institutionLoginId The institution login ID
    */
   def getCustomerAccountsByInstitutionLoginSimple(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts", "simple")
 
@@ -122,8 +121,8 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param institutionId The institution ID
    */
   def getCustomerAccountsByInstitutionSimple(customerId: String, institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutions", institutionIdPathParam, "accounts", "simple")
 
@@ -149,7 +148,7 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    */
   def getCustomerAccountsSimple(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", "simple")
 

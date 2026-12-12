@@ -19,7 +19,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.named
    */
 case class PayFeedbackItem(
   /* Product identifier. */
-  @named("product") product: PayFeedbackItemEnums.Product,
+  @named("product") product: PayFeedbackItem.Product,
   /* Partner ID provided by Mastercard. */
   @named("partnerId") partnerId: Long,
   /* Customer ID provided by Mastercard. */
@@ -27,7 +27,7 @@ case class PayFeedbackItem(
   /* Partner-provided identifier for the payment. */
   @named("paymentId") paymentId: String,
   /* Indicates whether the transaction settled. */
-  @named("settled") settled: PayFeedbackItemEnums.Settled,
+  @named("settled") settled: PayFeedbackItem.Settled,
   /* Date the transaction was initiated (YYYY-MM-DD). */
   @named("initiationDate") initiationDate: LocalDate,
   /* Date the transaction was settled. Format: `YYYY-MM-DD`. Required when settled is 'Y'. */
@@ -48,7 +48,7 @@ case class PayFeedbackItem(
   @named("routingNumber") routingNumber: Option[String] = scala.None
 )
 
-object PayFeedbackItemEnums:
+object PayFeedbackItem:
   enum Product:
     case `PSI`
     case `ACH`
@@ -79,4 +79,4 @@ object PayFeedbackItemEnums:
       "N",
       "unknown_default_open_api",
     )
-end PayFeedbackItemEnums
+end PayFeedbackItem

@@ -32,11 +32,10 @@ import finicity.models.TransferDepositSwitchErrorMessage
 import finicity.models.TransferDepositSwitchParameters
 import java.util.UUID
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -82,7 +81,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param indirectPartnerRequest 
    */
   def createConnectExperience(experienceId: UUID, indirectPartnerRequest: IndirectPartnerRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreateExperience]] =
-    val experienceIdPathParam = ParamEncoding.path("experience_id", experienceId, PathStyleFormat.SIMPLE, false)
+    val experienceIdPathParam = ParamEncoding.path("experience_id", experienceId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "connect", "experiences", experienceIdPathParam, "duplicate")
 
@@ -269,8 +268,8 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
   def getAllExperience(appName: String, productCode: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Experiences]]] =
     val requestURL =
       ParamEncoding.url(baseUrl, "connect", "experiences")
-        .addQuerySegments(ParamEncoding.query("productCode", productCode, FormStyleFormat.FORM, false))
-        .addQuerySegments(ParamEncoding.query("appName", appName, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("productCode", productCode, ParamStyle.FORM, false))
+        .addQuerySegments(ParamEncoding.query("appName", appName, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

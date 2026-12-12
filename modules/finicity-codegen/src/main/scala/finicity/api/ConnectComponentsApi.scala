@@ -22,11 +22,10 @@ import finicity.models.PostReconnections203ResponseInner
 import java.util.UUID
 import com.github.plokhotnyuk.jsoniter_scala.circe.JsoniterScalaCodec.*
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -71,7 +70,7 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param configurationId The unique identifier for a configuration object
    */
   def deleteConfigurationsConfigurationId(configurationId: UUID)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val configurationIdPathParam = ParamEncoding.path("configuration_id", configurationId, PathStyleFormat.SIMPLE, false)
+    val configurationIdPathParam = ParamEncoding.path("configuration_id", configurationId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "connect-components", "configurations", configurationIdPathParam)
 
@@ -117,7 +116,7 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param configurationId The unique identifier for a configuration object
    */
   def getConfigurationsConfigurationId(configurationId: UUID)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Configuration]] =
-    val configurationIdPathParam = ParamEncoding.path("configuration_id", configurationId, PathStyleFormat.SIMPLE, false)
+    val configurationIdPathParam = ParamEncoding.path("configuration_id", configurationId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "connect-components", "configurations", configurationIdPathParam)
 
@@ -170,7 +169,7 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param postInstitutionsInstitutionIdLoginFormsRequest An optional configuration object can be applied by including a valid `configurationId` in the request body. <br><br> The preferred language translation for the login form is request with the `language` property in the request body. Supported languages are:   * English: `en`   * English-United States:'en-us`   * Spanish: `es`   * Spanish-United States: `es-us`   * French: `fr`   * French-Canada: `fr-ca`
    */
   def postInstitutionsInstitutionIdLoginForms(institutionId: Int, postInstitutionsInstitutionIdLoginFormsRequest: PostInstitutionsInstitutionIdLoginFormsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdLoginForms201Response]] =
-    val institutionIdPathParam = ParamEncoding.path("institution_id", institutionId, PathStyleFormat.SIMPLE, false)
+    val institutionIdPathParam = ParamEncoding.path("institution_id", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "connect-components", "institutions", institutionIdPathParam, "login-forms")
 
@@ -199,7 +198,7 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param postInstitutionsInstitutionIdOauthUrlsRequest 
    */
   def postInstitutionsInstitutionIdOauthUrls(institutionId: Int, postInstitutionsInstitutionIdOauthUrlsRequest: PostInstitutionsInstitutionIdOauthUrlsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdOauthUrls201Response]] =
-    val institutionIdPathParam = ParamEncoding.path("institution_id", institutionId, PathStyleFormat.SIMPLE, false)
+    val institutionIdPathParam = ParamEncoding.path("institution_id", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "connect-components", "institutions", institutionIdPathParam, "oauth-urls")
 
@@ -229,8 +228,8 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param body 
    */
   def postReconnections(customerId: String, institutionLoginId: Long, body: io.circe.Json)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdLoginForms201Response]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "connect-components", "customers", customerIdPathParam, "institution-login-ids", institutionLoginIdPathParam, "reconnections")
 

@@ -18,11 +18,10 @@ import finicity.models.SecurityFreezeErrorMessage
 import finicity.models.StatementReportAck
 import finicity.models.StatementReportConstraints
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -71,10 +70,10 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateStatementReport(customerId: String, statementReportConstraints: StatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], StatementReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "statement")
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -101,8 +100,8 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param assetId The asset ID
    */
   def getAssetByCustomerID(customerId: String, assetId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], File]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val assetIdPathParam = ParamEncoding.path("assetId", assetId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val assetIdPathParam = ParamEncoding.path("assetId", assetId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "assets", assetIdPathParam)
 
@@ -130,11 +129,11 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param index Request details of statements with comma-separated indexes between 1-24. The default value is 1 which will return details of the most recent statement. Increasing the index will return details of older statements, for example, setting the index value to 2 will return data on the second most recent statement.
    */
   def getCustomerAccountMultipleStatement(customerId: String, accountId: String, index: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountMultipleStatements]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "statement")
-        .addQuerySegments(ParamEncoding.query("index", index, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("index", index, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -160,11 +159,11 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param index Request statements from 1-24. By default, 1 is the most recent statement. Increase the index value to count back (by month) and retrieve its most recent statement.
    */
   def getCustomerAccountStatement(customerId: String, accountId: String, index: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], File]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "statement")
-        .addQuerySegments(ParamEncoding.query("index", index, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("index", index, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

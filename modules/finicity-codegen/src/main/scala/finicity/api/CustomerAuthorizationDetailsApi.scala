@@ -14,11 +14,10 @@ package finicity.api
 import finicity.models.CustomerAuthorizationDetails
 import finicity.models.ErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -63,7 +62,7 @@ case class CustomerAuthorizationDetailsApi[Auth <: finicity.Authorization] priva
    * @param institutionLoginId Institution login id of the customer.
    */
   def getCustomerAuthorizationDetails(institutionLoginId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAuthorizationDetails]] =
-    val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "customers", "institution-logins", institutionLoginIdPathParam, "authorization-details")
 

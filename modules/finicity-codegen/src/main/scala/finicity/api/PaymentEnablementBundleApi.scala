@@ -14,11 +14,10 @@ package finicity.api
 import finicity.models.ErrorMessage
 import finicity.models.PaymentEnablementBundle
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -68,13 +67,13 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def getAccountDetailsByAccountId(customerId: String, accountId: String, include: Option[String] = scala.None, balanceCacheInterval: Option[Int] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentEnablementBundle]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "accounts", accountIdPathParam)
-        .addQuerySegments(ParamEncoding.query("include", include, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("include", include, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -102,13 +101,13 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def getAccountDetailsByInstitutionLoginId(customerId: String, institutionLoginId: Long, include: Option[String] = scala.None, balanceCacheInterval: Option[Int] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentEnablementBundle]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("include", include, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("include", include, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

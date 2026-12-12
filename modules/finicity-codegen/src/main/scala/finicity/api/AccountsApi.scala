@@ -15,11 +15,10 @@ import finicity.models.CustomerAccount
 import finicity.models.CustomerAccounts
 import finicity.models.ErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -66,8 +65,8 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountId The account ID
    */
   def deleteCustomerAccount(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
 
@@ -94,8 +93,8 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param institutionLoginId The institution login ID
    */
   def deleteCustomerAccountsByInstitutionLogin(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam)
 
@@ -123,11 +122,11 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def getCustomerAccount(customerId: String, accountId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccount]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "accounts", accountIdPathParam)
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -154,12 +153,12 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def getCustomerAccounts(customerId: String, status: Option[String] = scala.None, accountType: Option[String] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("status", status, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("account_type", accountType, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_type", accountType, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -185,11 +184,11 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def getCustomerAccountsByInstitution(customerId: String, institutionId: Long, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutions", institutionIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -215,11 +214,11 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def getCustomerAccountsByInstitutionLogin(customerId: String, institutionLoginId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -244,10 +243,10 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def refreshCustomerAccounts(customerId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -275,13 +274,13 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def refreshCustomerAccountsByInstitutionLogin(customerId: String, institutionLoginId: String, toDate: Option[Long] = scala.None, fromDate: Option[Long] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("toDate", toDate, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("fromDate", fromDate, FormStyleFormat.FORM, true))
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("toDate", toDate, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("fromDate", fromDate, ParamStyle.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -306,8 +305,8 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param institutionLoginId The institution login ID
    */
   def refreshCustomerAccountsByInstitutionLoginV2(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
 
@@ -334,10 +333,10 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
   def refreshCustomerAccountsV2(customerId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "accounts")
-        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)

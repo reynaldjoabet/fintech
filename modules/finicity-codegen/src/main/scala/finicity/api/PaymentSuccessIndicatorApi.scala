@@ -16,11 +16,10 @@ import finicity.models.FcraPaymentSuccessIndicators
 import finicity.models.PaymentSuccessIndicators
 import finicity.models.PaymentSuccessIndicatorsProperties
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -71,11 +70,11 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param paymentSuccessIndicatorsProperties 
    */
   def generateFcraPaymentSuccessIndicators(customerId: String, accountId: String, purpose: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "fcra-payment-success-indicators")
-        .addQuerySegments(ParamEncoding.query("purpose", purpose, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("purpose", purpose, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -105,8 +104,8 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param paymentSuccessIndicatorsProperties 
    */
   def generatePaymentSuccessIndicators(customerId: String, accountId: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "payment-success-indicators")
 
@@ -138,12 +137,12 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param includeReasons If this parameter is true, the reasons codes will be provided in the results. Otherwise, the reasons will be omitted.
    */
   def getFcraPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], FcraPaymentSuccessIndicators]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
-    val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
+    val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "fcra-payment-success-indicators", payRequestIdPathParam)
-        .addQuerySegments(ParamEncoding.query("include_reasons", includeReasons, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("include_reasons", includeReasons, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -171,12 +170,12 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param includeReasons If this parameter is true, the reasons codes will be provided in the results. Otherwise, the reasons will be omitted.
    */
   def getPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val accountIdPathParam = ParamEncoding.path("accountId", accountId, PathStyleFormat.SIMPLE, false)
-    val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
+    val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "payment-success-indicators", payRequestIdPathParam)
-        .addQuerySegments(ParamEncoding.query("include_reasons", includeReasons, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("include_reasons", includeReasons, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)

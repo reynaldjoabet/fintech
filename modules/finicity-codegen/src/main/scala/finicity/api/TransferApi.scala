@@ -18,11 +18,10 @@ import finicity.models.ExternalDepositSwitchesSummary
 import finicity.models.PaySwitchDetails
 import finicity.models.PaySwitchesSummary
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -68,7 +67,7 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId Unique identifier of the customer
    */
   def getAllDepositSwitches(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DepositSwitchesSummary]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "deposit-switches")
 
@@ -94,7 +93,7 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param externalId Unique identifier of the external ID
    */
   def getAllExternalDepositSwitches(externalId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ExternalDepositSwitchesSummary]] =
-    val externalIdPathParam = ParamEncoding.path("external_id", externalId, PathStyleFormat.SIMPLE, false)
+    val externalIdPathParam = ParamEncoding.path("external_id", externalId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "transfer", "externals", externalIdPathParam, "deposit-switches")
 
@@ -120,7 +119,7 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId Unique identifier of the customer
    */
   def getAllPaySwitches(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaySwitchesSummary]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "bill-pay-switches")
 
@@ -147,8 +146,8 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param switchId Deposit Switch ID
    */
   def getBillPaySwitchDetails(customerId: String, switchId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaySwitchDetails]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
-    val switchIdPathParam = ParamEncoding.path("switch_id", switchId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
+    val switchIdPathParam = ParamEncoding.path("switch_id", switchId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "bill-pay-switches", switchIdPathParam)
 
@@ -175,8 +174,8 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param switchId Deposit Switch ID
    */
   def getDepositSwitchDetails(customerId: String, switchId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DepositSwitchDetails]] =
-    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, PathStyleFormat.SIMPLE, false)
-    val switchIdPathParam = ParamEncoding.path("switch_id", switchId, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
+    val switchIdPathParam = ParamEncoding.path("switch_id", switchId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "deposit-switches", switchIdPathParam)
 

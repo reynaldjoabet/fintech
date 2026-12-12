@@ -20,11 +20,10 @@ import finicity.models.PaymentRiskInsightsReportAck
 import finicity.models.PaymentRiskInsightsReportConstraints
 import finicity.models.SecurityFreezeErrorMessage
 import finicity.JsonSupport.{*, given}
-import finicity.FormStyleFormat
 import finicity.ParamEncoding
 import finicity.ParamSerializer
 import finicity.ApiKeyLocation
-import finicity.PathStyleFormat
+import finicity.ParamStyle
 import finicity.Helpers.*
 import sttp.client4.jsoniter.*
 import sttp.client4.*
@@ -73,10 +72,10 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateForesightAnalyticsFirstThirdPartyNonCraReport(userType: String, foresightAnalyticsReportFirstThirdPartyConstraints: ForesightAnalyticsReportFirstThirdPartyConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsFirstThirdPartyReportAck]] =
-    val userTypePathParam = ParamEncoding.path("userType", userType, PathStyleFormat.SIMPLE, false)
+    val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "reports", "foresight-analytics", "userTypes", userTypePathParam)
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -106,11 +105,11 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generateForesightAnalyticsNonCraReport(customerId: String, userType: String, foresightAnalyticsReportConstraints: ForesightAnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val userTypePathParam = ParamEncoding.path("userType", userType, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "reports", "foresight-analytics", "userTypes", userTypePathParam)
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -140,11 +139,11 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
   def generatePaymentRiskInsightsReport(customerId: String, userType: String, paymentRiskInsightsReportConstraints: PaymentRiskInsightsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentRiskInsightsReportAck]] =
-    val customerIdPathParam = ParamEncoding.path("customerId", customerId, PathStyleFormat.SIMPLE, false)
-    val userTypePathParam = ParamEncoding.path("userType", userType, PathStyleFormat.SIMPLE, false)
+    val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
+    val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "reports", "payment-risk-insights", "userTypes", userTypePathParam)
-        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, FormStyleFormat.FORM, true))
+        .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
