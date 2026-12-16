@@ -28,30 +28,19 @@ import sttp.model.Method
 
 object PaymentsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PaymentsApi[finicity.Authorization.NoAuthorization.type] = PaymentsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): PaymentsApi[finicity.Authorization.BasicAuth] =
-    PaymentsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PaymentsApi[finicity.Authorization.ApiKey] =
     PaymentsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): PaymentsApi[finicity.Authorization.BearerToken] =
-    PaymentsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): PaymentsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PaymentsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PaymentsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): PaymentsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Return the real account number and routing number details for an ACH payment.  Note: this is a premium service, billable per every successful API call.  _Supported account types_: \"checking\", \"savings\", \"moneyMarket\",\"certificateOfDeposit\"  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

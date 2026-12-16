@@ -26,30 +26,19 @@ import sttp.model.Method
 
 object AccountsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AccountsApi[finicity.Authorization.NoAuthorization.type] = AccountsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): AccountsApi[finicity.Authorization.BasicAuth] =
-    AccountsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AccountsApi[finicity.Authorization.ApiKey] =
     AccountsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): AccountsApi[finicity.Authorization.BearerToken] =
-    AccountsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): AccountsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AccountsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AccountsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): AccountsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This will delete access to a specific account only. If there are multiple permissioned accounts, then partners and their customers will have the flexibility to continue to access data from other connected accounts using the consented (Oauth) token for the customer. The customer data on that specific account will no longer be accessible. Any customer data already collected will be retained in accordance with our enterprise retention policy consistent with legal and business purposes. ​ _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

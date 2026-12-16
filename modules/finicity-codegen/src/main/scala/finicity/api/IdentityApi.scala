@@ -26,30 +26,19 @@ import sttp.model.Method
 
 object IdentityApi:
   def apply(baseUrl: String = "https://api.finicity.com"): IdentityApi[finicity.Authorization.NoAuthorization.type] = IdentityApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): IdentityApi[finicity.Authorization.BasicAuth] =
-    IdentityApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): IdentityApi[finicity.Authorization.ApiKey] =
     IdentityApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): IdentityApi[finicity.Authorization.BearerToken] =
-    IdentityApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): IdentityApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): IdentityApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: IdentityApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): IdentityApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Retrieve the names and addresses of the account owner from a financial institution.  Note: this is a premium service, billable per every successful API call.  This service retrieves account data from the institution. This usually returns quickly, but in some scenarios may take a few minutes to complete. In the event of a timeout condition, retry the call.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

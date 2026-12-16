@@ -27,30 +27,19 @@ import sttp.model.Method
 
 object SmallBusinessCreditAnalyticsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): SmallBusinessCreditAnalyticsApi[finicity.Authorization.NoAuthorization.type] = SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BasicAuth] =
-    SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.ApiKey] =
     SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BearerToken] =
-    SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: SmallBusinessCreditAnalyticsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a report with Merchant performance metrics (Retail Sales Analytics)  or Merchant benchmarking metrics (Retail Sales Benchmarks).  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

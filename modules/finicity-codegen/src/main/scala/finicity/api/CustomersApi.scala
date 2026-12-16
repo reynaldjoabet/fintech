@@ -31,30 +31,19 @@ import sttp.model.Method
 
 object CustomersApi:
   def apply(baseUrl: String = "https://api.finicity.com"): CustomersApi[finicity.Authorization.NoAuthorization.type] = CustomersApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): CustomersApi[finicity.Authorization.BasicAuth] =
-    CustomersApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): CustomersApi[finicity.Authorization.ApiKey] =
     CustomersApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): CustomersApi[finicity.Authorization.BearerToken] =
-    CustomersApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): CustomersApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): CustomersApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: CustomersApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): CustomersApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Enroll an active customer, which is the actual owner of one or more real-world accounts. This is a billable customer.  Active customers must use the \"FinBank Billable\" profiles for testing purposes.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

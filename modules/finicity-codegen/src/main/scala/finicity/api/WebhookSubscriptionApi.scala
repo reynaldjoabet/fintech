@@ -30,30 +30,19 @@ import sttp.model.Method
 
 object WebhookSubscriptionApi:
   def apply(baseUrl: String = "https://api.finicity.com"): WebhookSubscriptionApi[finicity.Authorization.NoAuthorization.type] = WebhookSubscriptionApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): WebhookSubscriptionApi[finicity.Authorization.BasicAuth] =
-    WebhookSubscriptionApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): WebhookSubscriptionApi[finicity.Authorization.ApiKey] =
     WebhookSubscriptionApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): WebhookSubscriptionApi[finicity.Authorization.BearerToken] =
-    WebhookSubscriptionApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): WebhookSubscriptionApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): WebhookSubscriptionApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: WebhookSubscriptionApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): WebhookSubscriptionApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Enables or disables a specific webhook event within a subscription identified by subscription ID and webhook event ID. Update the event's status to either active or inactive.   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

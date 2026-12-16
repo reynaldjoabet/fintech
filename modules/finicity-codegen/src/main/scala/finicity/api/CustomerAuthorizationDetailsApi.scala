@@ -25,30 +25,19 @@ import sttp.model.Method
 
 object CustomerAuthorizationDetailsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): CustomerAuthorizationDetailsApi[finicity.Authorization.NoAuthorization.type] = CustomerAuthorizationDetailsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): CustomerAuthorizationDetailsApi[finicity.Authorization.BasicAuth] =
-    CustomerAuthorizationDetailsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): CustomerAuthorizationDetailsApi[finicity.Authorization.ApiKey] =
     CustomerAuthorizationDetailsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): CustomerAuthorizationDetailsApi[finicity.Authorization.BearerToken] =
-    CustomerAuthorizationDetailsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class CustomerAuthorizationDetailsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): CustomerAuthorizationDetailsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): CustomerAuthorizationDetailsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: CustomerAuthorizationDetailsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): CustomerAuthorizationDetailsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Retrieve the start date and end date of Data Connect authorization granted by a customer for a specific financial institution.  Requires the customer's `institutionLoginId`.  Note: details can only be retrieved for authorizations granted via an OAuth connection. If authorization was granted via a legacy connection, the endpoint returns error code 3003.  Note: if authorization was granted before this endpoint was introduced, authorization details may be unavailable (error code 3004).  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

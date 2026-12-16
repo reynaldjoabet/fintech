@@ -25,30 +25,19 @@ import sttp.model.Method
 
 object PaymentEnablementBundleApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PaymentEnablementBundleApi[finicity.Authorization.NoAuthorization.type] = PaymentEnablementBundleApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): PaymentEnablementBundleApi[finicity.Authorization.BasicAuth] =
-    PaymentEnablementBundleApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PaymentEnablementBundleApi[finicity.Authorization.ApiKey] =
     PaymentEnablementBundleApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): PaymentEnablementBundleApi[finicity.Authorization.BearerToken] =
-    PaymentEnablementBundleApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): PaymentEnablementBundleApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PaymentEnablementBundleApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PaymentEnablementBundleApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): PaymentEnablementBundleApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This bundled API will return any or all of the Payments endpoints in one API call using account ID. This includes, Account Simple details, ACH details, Account Owner, and Account Balance. This requires initial setup to determine which endpoints are included in the API response. For Account Balance, You can define an additional query parameter `balance_cache_interval` to specify the time interval of the last cached balance.  This parameter will be used by the server to determine whether the cached balance is still valid or if it needs to be refreshed.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

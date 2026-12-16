@@ -27,30 +27,19 @@ import sttp.model.Method
 
 object PaymentSuccessIndicatorApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PaymentSuccessIndicatorApi[finicity.Authorization.NoAuthorization.type] = PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): PaymentSuccessIndicatorApi[finicity.Authorization.BasicAuth] =
-    PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PaymentSuccessIndicatorApi[finicity.Authorization.ApiKey] =
     PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): PaymentSuccessIndicatorApi[finicity.Authorization.BearerToken] =
-    PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): PaymentSuccessIndicatorApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PaymentSuccessIndicatorApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PaymentSuccessIndicatorApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): PaymentSuccessIndicatorApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Payment Success Indicator (PSI) allows the user to evaluate the likelihood of a specific ACH transaction resulting in either an insufficient funds return (NSF) or an unauthorized return due to first- or third-party fraud. PSI is powered by a machine learning model trained on consumer-permissioned data. PSI provides a risk assessment, which includes a real-time balance check, predictive risk scores forecasting a consumer’s likelihood of having sufficient funds over a 10-day period, a real-time score predicting the likelihood of an unauthorized return, and risk attributes to explain and enhance decisioning. Provision and use of this report is subject to all applicable obligations of the FCRA and any applicable analogous state law. This product may only be used for the stated permissible purpose under the FCRA. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

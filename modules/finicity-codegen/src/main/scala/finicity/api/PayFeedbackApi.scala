@@ -29,30 +29,19 @@ import sttp.model.Method
 
 object PayFeedbackApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PayFeedbackApi[finicity.Authorization.NoAuthorization.type] = PayFeedbackApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): PayFeedbackApi[finicity.Authorization.BasicAuth] =
-    PayFeedbackApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PayFeedbackApi[finicity.Authorization.ApiKey] =
     PayFeedbackApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): PayFeedbackApi[finicity.Authorization.BearerToken] =
-    PayFeedbackApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class PayFeedbackApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): PayFeedbackApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PayFeedbackApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PayFeedbackApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): PayFeedbackApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Submit real-time payment outcomes to improve the accuracy of the Pay products. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

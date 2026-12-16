@@ -13,9 +13,7 @@ package finicity
 
 enum Authorization:
   case NoAuthorization
-  case BasicAuth(username: String, password: String)
   case ApiKey(apiKey: String)
-  case BearerToken(token: String)
 
 enum ApiKeyLocation:
   case HEADER
@@ -57,8 +55,6 @@ object Helpers:
     def auth(authConfig: Authorization, location: ApiKeyLocation = ApiKeyLocation.NOAPIKEY, keyParamName: String = ""): sttp.client4.Request[?] =
       authConfig match
         case Authorization.NoAuthorization => request
-        case Authorization.BasicAuth(username, password) => request.auth.basic(username, password)
-        case Authorization.BearerToken(token) => request.auth.bearer(token)
         case Authorization.ApiKey(apiKey) =>location match
           case ApiKeyLocation.HEADER => request.header(keyParamName, apiKey)
           case ApiKeyLocation.COOKIE => request.cookie(keyParamName, apiKey)

@@ -30,30 +30,19 @@ import sttp.model.Method
 
 object InstitutionsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): InstitutionsApi[finicity.Authorization.NoAuthorization.type] = InstitutionsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): InstitutionsApi[finicity.Authorization.BasicAuth] =
-    InstitutionsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): InstitutionsApi[finicity.Authorization.ApiKey] =
     InstitutionsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): InstitutionsApi[finicity.Authorization.BearerToken] =
-    InstitutionsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): InstitutionsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): InstitutionsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: InstitutionsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): InstitutionsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Search for financial institutions by certified product type. Returns a list of financial institutions, including the institution's certification details. The returned institutions can be filtered based on specified search criteria, provided using the request’s query parameters. If no institutions are found, a 200 response will be returned with an empty institutions array in the response body. This is not a billable endpoint. Response time for this endpoint should be < 500 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

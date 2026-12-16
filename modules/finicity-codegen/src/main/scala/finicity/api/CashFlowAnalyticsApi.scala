@@ -27,30 +27,19 @@ import sttp.model.Method
 
 object CashFlowAnalyticsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): CashFlowAnalyticsApi[finicity.Authorization.NoAuthorization.type] = CashFlowAnalyticsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): CashFlowAnalyticsApi[finicity.Authorization.BasicAuth] =
-    CashFlowAnalyticsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): CashFlowAnalyticsApi[finicity.Authorization.ApiKey] =
     CashFlowAnalyticsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): CashFlowAnalyticsApi[finicity.Authorization.BearerToken] =
-    CashFlowAnalyticsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class CashFlowAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): CashFlowAnalyticsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): CashFlowAnalyticsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: CashFlowAnalyticsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): CashFlowAnalyticsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Cashflow Analytics Report for a given customer. This service retrieves up to two years of transaction history from connected accounts.  Cashflow Analytics analyzes transaction over time to report metrics and identify behavior that may indicate risk.  Before calling this API, a consumer or business may need to be created for the given customer ID based on the user type (see Consumer/Business APIs).  Accepted account types include Checking, Savings, Money Market, CD, Investment, Investment Tax Deferred, Employee Stock Purchase Plan, IRA, 401k, 403b, 529, Rollover, UGMA, UTMA, Keogh, 457, 401a, Mortgage, Loan, Credit Card, Line of Credit, Payroll, Student Loan, Brokerage Account, Education Savings, Health Savings Account, Non-Taxable Brokerage Account, Pension, Profit Sharing Plan, Roth 401k, SEP IRA, Simple IRA, Thrift Savings Plan, and Variable Annuity.  This is a premium service, billable per every successful API call for non-testing customers. A successful call to this API will generate an analytics report which can be retrieved via Get Report by Customer or Get Report by Consumer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

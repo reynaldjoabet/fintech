@@ -28,30 +28,19 @@ import sttp.model.Method
 
 object ConsumersApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ConsumersApi[finicity.Authorization.NoAuthorization.type] = ConsumersApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): ConsumersApi[finicity.Authorization.BasicAuth] =
-    ConsumersApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ConsumersApi[finicity.Authorization.ApiKey] =
     ConsumersApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): ConsumersApi[finicity.Authorization.BearerToken] =
-    ConsumersApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): ConsumersApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ConsumersApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ConsumersApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): ConsumersApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Create a consumer record associated with the given customer. A consumer persists as the owner of any reports that are generated, even after the original customer is deleted from the system.  Along with the required fields, the following fields are conditionally required: 1. **SSN & Birthday(DOB):**     - Either `ssn` or `birthday` must be provided. Both can also be provided together. 2. **Phone & Email:**     - Either `phone` or `email` must be provided. Both can also be provided together.  A consumer must be created for the given customer before creating a CRA report through our Generate Report services.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

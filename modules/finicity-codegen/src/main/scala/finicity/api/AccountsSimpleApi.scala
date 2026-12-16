@@ -26,30 +26,19 @@ import sttp.model.Method
 
 object AccountsSimpleApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AccountsSimpleApi[finicity.Authorization.NoAuthorization.type] = AccountsSimpleApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): AccountsSimpleApi[finicity.Authorization.BasicAuth] =
-    AccountsSimpleApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AccountsSimpleApi[finicity.Authorization.ApiKey] =
     AccountsSimpleApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): AccountsSimpleApi[finicity.Authorization.BearerToken] =
-    AccountsSimpleApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): AccountsSimpleApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AccountsSimpleApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AccountsSimpleApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): AccountsSimpleApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This API is a lighter version of Get Customer Accounts by ID, returning only basic information of a customer account.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

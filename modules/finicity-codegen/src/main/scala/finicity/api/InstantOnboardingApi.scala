@@ -29,30 +29,19 @@ import sttp.model.Method
 
 object InstantOnboardingApi:
   def apply(baseUrl: String = "https://api.finicity.com"): InstantOnboardingApi[finicity.Authorization.NoAuthorization.type] = InstantOnboardingApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): InstantOnboardingApi[finicity.Authorization.BasicAuth] =
-    InstantOnboardingApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): InstantOnboardingApi[finicity.Authorization.ApiKey] =
     InstantOnboardingApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): InstantOnboardingApi[finicity.Authorization.BearerToken] =
-    InstantOnboardingApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class InstantOnboardingApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): InstantOnboardingApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): InstantOnboardingApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: InstantOnboardingApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): InstantOnboardingApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Connect Instant Onboarding URL

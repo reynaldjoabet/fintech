@@ -30,30 +30,19 @@ import sttp.model.Method
 
 object AppRegistrationApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AppRegistrationApi[finicity.Authorization.NoAuthorization.type] = AppRegistrationApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): AppRegistrationApi[finicity.Authorization.BasicAuth] =
-    AppRegistrationApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AppRegistrationApi[finicity.Authorization.ApiKey] =
     AppRegistrationApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): AppRegistrationApi[finicity.Authorization.BearerToken] =
-    AppRegistrationApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): AppRegistrationApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AppRegistrationApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AppRegistrationApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): AppRegistrationApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This endpoint will not be supported after May 2026.  You must update your code to use one of the following alternatives. *  To check the status of your app registrations on Mastercard's    Open Finance platform, use:     [GET /applications](#getApplications)   * To check the status of your application with a particular   Financial Institution, use:    [GET /applications/{application_id}/institutions](#getRegisteredInstitutions)  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

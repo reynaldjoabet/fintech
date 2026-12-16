@@ -27,30 +27,19 @@ import sttp.model.Method
 
 object CashFlowApi:
   def apply(baseUrl: String = "https://api.finicity.com"): CashFlowApi[finicity.Authorization.NoAuthorization.type] = CashFlowApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): CashFlowApi[finicity.Authorization.BasicAuth] =
-    CashFlowApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): CashFlowApi[finicity.Authorization.ApiKey] =
     CashFlowApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): CashFlowApi[finicity.Authorization.BearerToken] =
-    CashFlowApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class CashFlowApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): CashFlowApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): CashFlowApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: CashFlowApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): CashFlowApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Cash Flow Report (Business) report for all supported account types under the given customer. This service retrieves up to two years of transaction history for the given account. It then uses this information to generate the CFR report. A consumer is not required to generate this report.  This report is not provided under FCRA rules, and this report is not available in the Finicity Consumer Portal for the borrower to view.  Accepted account types include Checking, Savings, Money Market, CD, Investment, Investment Tax Deferred, Employee Stock Purchase Plan, IRA, 401k, 403b, 529, Rollover, UGMA, UTMA, Keogh, 457, 401a, Mortgage, Loan, Credit Card, Line of Credit, Payroll, Student Loan, Brokerage Account, Education Savings, Health Savings Account, Non-Taxable Brokerage Account, Pension, Profit Sharing Plan, Roth 401k, SEP IRA, Simple IRA, Thrift Savings Plan, and Variable Annuity.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

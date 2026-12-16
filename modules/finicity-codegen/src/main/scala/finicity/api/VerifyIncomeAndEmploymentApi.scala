@@ -37,30 +37,19 @@ import sttp.model.Method
 
 object VerifyIncomeAndEmploymentApi:
   def apply(baseUrl: String = "https://api.finicity.com"): VerifyIncomeAndEmploymentApi[finicity.Authorization.NoAuthorization.type] = VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BasicAuth] =
-    VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.ApiKey] =
     VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BearerToken] =
-    VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: VerifyIncomeAndEmploymentApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate Pay Statement Extraction Report for the given customer. This service accepts asset IDs of the stored pay statements to generate a Pay Statement Extraction Report.  This is a premium service. The billing rate is the variable rate for Pay Statement Extraction Report under the current subscription plan. The billable event is the successful generation of a Pay Statement Extraction Report.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

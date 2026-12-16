@@ -26,30 +26,19 @@ import sttp.model.Method
 
 object ThirdPartyAccessApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ThirdPartyAccessApi[finicity.Authorization.NoAuthorization.type] = ThirdPartyAccessApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): ThirdPartyAccessApi[finicity.Authorization.BasicAuth] =
-    ThirdPartyAccessApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ThirdPartyAccessApi[finicity.Authorization.ApiKey] =
     ThirdPartyAccessApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): ThirdPartyAccessApi[finicity.Authorization.BearerToken] =
-    ThirdPartyAccessApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): ThirdPartyAccessApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ThirdPartyAccessApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ThirdPartyAccessApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): ThirdPartyAccessApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate access key for third party partners. A partner can provide access to third party partners with this access key.

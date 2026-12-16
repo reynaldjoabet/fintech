@@ -35,30 +35,19 @@ import sttp.model.Method
 
 object TransactionsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): TransactionsApi[finicity.Authorization.NoAuthorization.type] = TransactionsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): TransactionsApi[finicity.Authorization.BasicAuth] =
-    TransactionsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): TransactionsApi[finicity.Authorization.ApiKey] =
     TransactionsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): TransactionsApi[finicity.Authorization.BearerToken] =
-    TransactionsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): TransactionsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): TransactionsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: TransactionsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): TransactionsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Transaction Report for the given accounts under the given customer. This service retrieves up to 24 months of transaction history for the given customer. It then uses this information to generate the Transaction Report.  This is a premium service. A billable event will be created upon the successful generation of the Transactions Report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  There cannot be more than 24 months between `fromDate` and `toDate`.  Use `findTransaction.includeTransactionIds` (up to 200 IDs) to always include specific transactions in the report. If only some, or none, of the submitted IDs are located, the report is still generated successfully and the `errors` array of the report describes the missing transactions.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

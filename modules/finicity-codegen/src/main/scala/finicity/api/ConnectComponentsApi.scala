@@ -33,30 +33,19 @@ import sttp.model.Method
 
 object ConnectComponentsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ConnectComponentsApi[finicity.Authorization.NoAuthorization.type] = ConnectComponentsApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): ConnectComponentsApi[finicity.Authorization.BasicAuth] =
-    ConnectComponentsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ConnectComponentsApi[finicity.Authorization.ApiKey] =
     ConnectComponentsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): ConnectComponentsApi[finicity.Authorization.BearerToken] =
-    ConnectComponentsApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): ConnectComponentsApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ConnectComponentsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ConnectComponentsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): ConnectComponentsApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Removes the configuration from the database

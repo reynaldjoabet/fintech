@@ -26,30 +26,19 @@ import sttp.model.Method
 
 object BusinessesAPIApi:
   def apply(baseUrl: String = "https://api.finicity.com"): BusinessesAPIApi[finicity.Authorization.NoAuthorization.type] = BusinessesAPIApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): BusinessesAPIApi[finicity.Authorization.BasicAuth] =
-    BusinessesAPIApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): BusinessesAPIApi[finicity.Authorization.ApiKey] =
     BusinessesAPIApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): BusinessesAPIApi[finicity.Authorization.BearerToken] =
-    BusinessesAPIApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): BusinessesAPIApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): BusinessesAPIApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: BusinessesAPIApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): BusinessesAPIApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Create a new business record for the associated customer. A customer can have one business record associated.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

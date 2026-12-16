@@ -31,30 +31,19 @@ import sttp.model.Method
 
 object ConsumerForesightApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ConsumerForesightApi[finicity.Authorization.NoAuthorization.type] = ConsumerForesightApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): ConsumerForesightApi[finicity.Authorization.BasicAuth] =
-    ConsumerForesightApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ConsumerForesightApi[finicity.Authorization.ApiKey] =
     ConsumerForesightApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): ConsumerForesightApi[finicity.Authorization.BearerToken] =
-    ConsumerForesightApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): ConsumerForesightApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ConsumerForesightApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ConsumerForesightApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): ConsumerForesightApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a non-CRA Foresight Analytics report for the provided customer. The report includes benchmarking and forecasting insights into the customer's spending habits compared against other Mastercard profiles across various inputted segments.  To use third-party data permissioned via Data Connect, provide a `customerId` value in the request body.  To use first-party data you submitted via Data Enrichment, provide the `externalCustomerId` you supplied when uploading the data.  You can use third-party data, first-party data, or both in the same request.  Supported account types are checking, savings and credit card. A consumer is not required to generate this report.  This is a premium service, billable per every successful API call. A successful call to this API will generate a Foresight Analytics report which is retrieved by calling Get Report by Report ID.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)

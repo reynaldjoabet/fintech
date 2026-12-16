@@ -26,30 +26,19 @@ import sttp.model.Method
 
 object DataSharingConsentApi:
   def apply(baseUrl: String = "https://api.finicity.com"): DataSharingConsentApi[finicity.Authorization.NoAuthorization.type] = DataSharingConsentApi(baseUrl, finicity.Authorization.NoAuthorization)
-  def withBasicAuth(baseUrl: String, username: String, password: String): DataSharingConsentApi[finicity.Authorization.BasicAuth] =
-    DataSharingConsentApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): DataSharingConsentApi[finicity.Authorization.ApiKey] =
     DataSharingConsentApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
-  def withBearerTokenAuth(baseUrl: String, token: String): DataSharingConsentApi[finicity.Authorization.BearerToken] =
-    DataSharingConsentApi(baseUrl, finicity.Authorization.BearerToken(token))
-
 case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
   // parsed once, not for every request: parsing costs more than building the rest of most requests
   private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
-
-  def withBasicAuth(username: String, password: String): DataSharingConsentApi[finicity.Authorization.BasicAuth] =
-    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): DataSharingConsentApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: DataSharingConsentApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
-
-  def withBearerTokenAuth(token: String): DataSharingConsentApi[finicity.Authorization.BearerToken] =
-    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Retrieve data sharing consents for a partner by customer ID. _Supported regions_: ![ 🇺🇸 ](https://flagcdn.com/20x15/us.png)
