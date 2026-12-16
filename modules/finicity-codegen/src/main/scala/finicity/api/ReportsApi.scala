@@ -74,7 +74,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param reportId ID of the report
    * @param onBehalfOf The name of the entity you are retrieving the report on behalf of
    */
-  def getReportByConsumer(purpose: String, consumerId: String, reportId: String, onBehalfOf: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Report]] =
+  def getReportByConsumer(purpose: String, consumerId: String, reportId: String, onBehalfOf: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Report]] =
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val reportIdPathParam = ParamEncoding.path("reportId", reportId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -107,7 +107,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving CRA reports.
    * @param onBehalfOf The name of the entity you are retrieving the report on behalf of
    */
-  def getReportByCustomer(customerId: String, reportId: String, purpose: String, onBehalfOf: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Report]] =
+  def getReportByCustomer(customerId: String, reportId: String, purpose: String, onBehalfOf: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Report]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val reportIdPathParam = ParamEncoding.path("reportId", reportId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -139,7 +139,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param reportId ID of the report
    * @param onBehalfOf The name of the entity you are retrieving the report on behalf of
    */
-  def getReportByReportId(purpose: String, reportId: String, onBehalfOf: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetReportByReportId200Response]] =
+  def getReportByReportId(purpose: String, reportId: String, onBehalfOf: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetReportByReportId200Response]] =
     val reportIdPathParam = ParamEncoding.path("reportId", reportId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "reports", reportIdPathParam)
@@ -169,7 +169,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param consumerId The consumer ID
    */
-  def getReportsByConsumerId(consumerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ReportSummaries]] =
+  def getReportsByConsumerId(consumerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ReportSummaries]] =
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "consumers", consumerIdPathParam, "reports")
@@ -197,7 +197,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param customerId A customer ID
    */
-  def getReportsByCustomerId(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ReportSummaries]] =
+  def getReportsByCustomerId(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ReportSummaries]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "customers", customerIdPathParam, "reports")
@@ -228,7 +228,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param page The page to be viewed. Zero based index.
    * @param viewTestingReports Whether reports for testing customer types are included. If not passed, it is defaulted to only return reports for active customer types.
    */
-  def getResellerBillingReport(partnerId: String, startDate: Int, endDate: Int, size: Option[Int] = scala.None, page: Option[Int] = scala.None, viewTestingReports: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BillingResellerReport]] =
+  def getResellerBillingReport(partnerId: String, startDate: Int, endDate: Int, size: Option[Int] = scala.None, page: Option[Int] = scala.None, viewTestingReports: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BillingResellerReport]] =
     val partnerIdPathParam = ParamEncoding.path("partnerId", partnerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "partners", partnerIdPathParam, "billing", "reseller")
@@ -261,7 +261,7 @@ case class ReportsApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param reportId ID of the report
    * @param lender 
    */
-  def reportReissue(reportId: String, lender: Lender)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Report]] =
+  def reportReissue(reportId: String, lender: Lender)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Report]] =
     val reportIdPathParam = ParamEncoding.path("reportId", reportId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "reports", reportIdPathParam, "partners")

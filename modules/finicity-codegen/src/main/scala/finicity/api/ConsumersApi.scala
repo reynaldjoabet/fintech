@@ -70,7 +70,7 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * @param customerId A customer ID
    * @param newConsumer 
    */
-  def createConsumer(customerId: String, newConsumer: NewConsumer)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedConsumer]] =
+  def createConsumer(customerId: String, newConsumer: NewConsumer)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedConsumer]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "customers", customerIdPathParam, "consumer")
@@ -98,7 +98,7 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param consumerId The consumer ID
    */
-  def getConsumer(consumerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Consumer]] =
+  def getConsumer(consumerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Consumer]] =
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "consumers", consumerIdPathParam)
@@ -124,7 +124,7 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def getConsumerForCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Consumer]] =
+  def getConsumerForCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Consumer]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "customers", customerIdPathParam, "consumer")
@@ -151,7 +151,7 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * @param consumerId The consumer ID
    * @param consumerUpdate 
    */
-  def modifyConsumer(consumerId: String, consumerUpdate: ConsumerUpdate)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def modifyConsumer(consumerId: String, consumerUpdate: ConsumerUpdate)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v1", "consumers", consumerIdPathParam)

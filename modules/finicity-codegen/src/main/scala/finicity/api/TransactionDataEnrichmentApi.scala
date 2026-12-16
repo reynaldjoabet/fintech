@@ -66,7 +66,7 @@ case class TransactionDataEnrichmentApi[Auth <: finicity.Authorization] private 
    * 
    * @param enrichTransactionsPayload A list of maximum of 1000 transactions to submit for transaction enrichment
    */
-  def enrichTransactions(enrichTransactionsPayload: EnrichTransactionsPayload)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EnrichedTransactions]] =
+  def enrichTransactions(enrichTransactionsPayload: EnrichTransactionsPayload)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EnrichedTransactions]] =
     val requestURL =
       ParamEncoding.url(baseUri, "data-enrichment", "transactions")
 

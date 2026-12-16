@@ -64,7 +64,7 @@ case class CustomerAuthorizationDetailsApi[Auth <: finicity.Authorization] priva
    * 
    * @param institutionLoginId Institution login id of the customer.
    */
-  def getCustomerAuthorizationDetails(institutionLoginId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAuthorizationDetails]] =
+  def getCustomerAuthorizationDetails(institutionLoginId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAuthorizationDetails]] =
     val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "customers", "institution-logins", institutionLoginIdPathParam, "authorization-details")

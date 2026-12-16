@@ -69,7 +69,7 @@ case class PayFeedbackApi[Auth <: finicity.Authorization] private (baseUrl: Stri
    * 
    * @param payFeedbackRequestProperties 
    */
-  def submitPaymentFeedback(payFeedbackRequestProperties: PayFeedbackRequestProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayFeedbackAcknowledgement]] =
+  def submitPaymentFeedback(payFeedbackRequestProperties: PayFeedbackRequestProperties)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayFeedbackAcknowledgement]] =
     val requestURL =
       ParamEncoding.url(baseUri, "payments", "feedbacks")
 
@@ -96,7 +96,7 @@ case class PayFeedbackApi[Auth <: finicity.Authorization] private (baseUrl: Stri
    * 
    * @param encryptedFeedbackRequestProperties 
    */
-  def submitPaymentFeedbackEncrypted(encryptedFeedbackRequestProperties: EncryptedFeedbackRequestProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EncryptedFeedbackResponseProperties]] =
+  def submitPaymentFeedbackEncrypted(encryptedFeedbackRequestProperties: EncryptedFeedbackRequestProperties)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EncryptedFeedbackResponseProperties]] =
     val requestURL =
       ParamEncoding.url(baseUri, "payments", "encrypted-feedbacks")
 

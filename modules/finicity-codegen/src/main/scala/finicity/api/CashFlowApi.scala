@@ -70,7 +70,7 @@ case class CashFlowApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param cashFlowReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateCashFlowBusinessReport(customerId: String, cashFlowReportConstraints: CashFlowReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CashFlowReportAck]] =
+  def generateCashFlowBusinessReport(customerId: String, cashFlowReportConstraints: CashFlowReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CashFlowReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "cashFlowBusiness")
@@ -102,7 +102,7 @@ case class CashFlowApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param cashFlowReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateCashFlowPersonalReport(customerId: String, cashFlowReportConstraints: CashFlowReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CashFlowReportAck]] =
+  def generateCashFlowPersonalReport(customerId: String, cashFlowReportConstraints: CashFlowReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CashFlowReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "cashFlowPersonal")

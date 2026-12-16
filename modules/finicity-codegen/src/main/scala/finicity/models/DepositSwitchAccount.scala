@@ -11,6 +11,8 @@
  */
 package finicity.models
 
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import finicity.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
   /**
@@ -32,13 +34,7 @@ object DepositSwitchAccount:
     case `unknown_default_open_api`
 
   object Type:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given typeCodec: JsonValueCodec[Type] = finicity.EnumCodec.withUnknownCase(
-      Type.values,
-      Type.`unknown_default_open_api`,
-      "checking",
-      "savings",
-      "unknown_default_open_api",
-    )
+    given typeCodec: JsonValueCodec[Type] =
+      new StringEnumCodec[Type](Type.values, withUnknownCase = true):
+        def encodeValue(x: Type, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end DepositSwitchAccount

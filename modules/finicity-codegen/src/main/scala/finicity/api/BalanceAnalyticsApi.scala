@@ -71,7 +71,7 @@ case class BalanceAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl:
    * @param analyticsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateBalanceAnalyticsReport(customerId: String, userType: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
+  def generateBalanceAnalyticsReport(customerId: String, userType: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =

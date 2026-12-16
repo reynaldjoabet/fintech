@@ -73,7 +73,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param eventStatusUpdate Request body to an event active or inactive.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def changeWebhookSubscriptionEventStatus(subscriptionId: String, webhookEventId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
+  def changeWebhookSubscriptionEventStatus(subscriptionId: String, webhookEventId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -105,7 +105,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param eventStatusUpdate Request body to an event active or inactive.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def changeWebhookSubscriptionStatus(subscriptionId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
+  def changeWebhookSubscriptionStatus(subscriptionId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "status")
@@ -134,7 +134,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscription Request body for creating event subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def createWebhookSubscription(subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
+  def createWebhookSubscription(subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks")
 
@@ -162,7 +162,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscriptionId A unique UUID identifier of a webhook subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def deleteWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
@@ -191,7 +191,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param webhookEventId A unique UUID identifier of a webhook event.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def deleteWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -220,7 +220,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscriptionId A unique UUID identifier of a webhook subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def getWebhookSubscriptionById(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
+  def getWebhookSubscriptionById(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
@@ -246,7 +246,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * 
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def listAvailableWebhookSubscriptionEvents(xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ListAvailableWebhookSubscriptionEvents200Response]] =
+  def listAvailableWebhookSubscriptionEvents(xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ListAvailableWebhookSubscriptionEvents200Response]] =
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", "events")
 
@@ -274,7 +274,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param offset Index of the page of results to return.
    * @param limit Maximum number of results per page.
    */
-  def listWebhookSubscriptions(xExternalRequestId: Option[String] = scala.None, offset: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Subscriptions]] =
+  def listWebhookSubscriptions(xExternalRequestId: Option[String] = scala.None, offset: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Subscriptions]] =
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks")
         .addQuerySegments(ParamEncoding.query("offset", offset, ParamStyle.FORM, true))
@@ -303,7 +303,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscriptionId A unique UUID identifier of a webhook subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def testWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def testWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "test-subscriptions")
@@ -332,7 +332,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param webhookEventId A unique UUID identifier of a webhook event.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def testWebhookSubscriptionBasedOnEventId(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def testWebhookSubscriptionBasedOnEventId(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -362,7 +362,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscription Request body for updating event subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def updateWebhookSubscription(subscriptionId: String, subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
+  def updateWebhookSubscription(subscriptionId: String, subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
@@ -394,7 +394,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param webhookEvent Request body to update Event
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def updateWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, webhookEvent: WebhookEvent, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], WebhookEvent]] =
+  def updateWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, webhookEvent: WebhookEvent, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], WebhookEvent]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =

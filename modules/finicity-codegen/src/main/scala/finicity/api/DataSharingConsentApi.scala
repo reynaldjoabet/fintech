@@ -72,7 +72,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
    * @param limit Maximum number of results per page
    * @param context Represents the context in which consent receipt was created. Possible values are  1. partner - User grants consent to access account data  2. crossPartner - User grants consent to access account data fromdup connections manager to another partner or associated applications 
    */
-  def getDataSharingConsentsByCustomerId(customerId: String, status: Option[String] = scala.None, sortBy: Option[String] = scala.None, sortOrder: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, context: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DataSharingConsentReceipts]] =
+  def getDataSharingConsentsByCustomerId(customerId: String, status: Option[String] = scala.None, sortBy: Option[String] = scala.None, sortOrder: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, context: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DataSharingConsentReceipts]] =
     val requestURL =
       ParamEncoding.url(baseUri, "data-sharing-consents")
         .addQuerySegments(ParamEncoding.query("customer_id", customerId, ParamStyle.FORM, true))
@@ -103,7 +103,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
    * 
    * @param consentReceiptId A unique identifier of the consent given for a particular purpose.
    */
-  def getDataSharingConsentsByID(consentReceiptId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DataSharingConsentReceipt]] =
+  def getDataSharingConsentsByID(consentReceiptId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DataSharingConsentReceipt]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consent_receipt_id", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "data-sharing-consents", consentReceiptIdPathParam)
@@ -129,7 +129,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
    * @param consentReceiptId A unique identifier of the consent given for a particular purpose.
    * @param updateBy Describes the entity who is invoking the request. Possible values are:   1. CUSTOMER - when the update is made by customer, e.g. arrangement is revoked.   2. PARTNER - when the update is made by a partner, e.g. customer is deleted. 
    */
-  def revokeDataSharingConsentById(consentReceiptId: String, updateBy: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def revokeDataSharingConsentById(consentReceiptId: String, updateBy: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consent_receipt_id", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "data-sharing-consents", consentReceiptIdPathParam)
@@ -157,7 +157,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
    * @param institutionLoginId The institution login ID
    * @param updateBy Describes the entity who is invoking the request. Possible values are:   1. CUSTOMER - when the update is made by customer, e.g. arrangement is revoked.   2. PARTNER - when the update is made by a partner, e.g. customer is deleted. 
    */
-  def revokeDataSharingConsentByInstitutionLoginID(consentReceiptId: String, institutionLoginId: String, updateBy: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def revokeDataSharingConsentByInstitutionLoginID(consentReceiptId: String, institutionLoginId: String, updateBy: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consent_receipt_id", consentReceiptId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =

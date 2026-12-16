@@ -83,7 +83,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param experienceId UUID that distinguishes each experience
    * @param indirectPartnerRequest 
    */
-  def createConnectExperience(experienceId: UUID, indirectPartnerRequest: IndirectPartnerRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreateExperience]] =
+  def createConnectExperience(experienceId: UUID, indirectPartnerRequest: IndirectPartnerRequest)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreateExperience]] =
     val experienceIdPathParam = ParamEncoding.path("experience_id", experienceId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "experiences", experienceIdPathParam, "duplicate")
@@ -110,7 +110,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectParameters 
    */
-  def generateConnectUrl(connectParameters: ConnectParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateConnectUrl(connectParameters: ConnectParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "generate")
 
@@ -137,7 +137,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param fixConnectParameters 
    */
-  def generateFixConnectUrl(fixConnectParameters: FixConnectParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateFixConnectUrl(fixConnectParameters: FixConnectParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "generate", "fix")
 
@@ -163,7 +163,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectJointBorrowerParameters 
    */
-  def generateJointBorrowerConnectUrl(connectJointBorrowerParameters: ConnectJointBorrowerParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateJointBorrowerConnectUrl(connectJointBorrowerParameters: ConnectJointBorrowerParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "generate", "jointBorrower")
 
@@ -189,7 +189,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param liteConnectParameters 
    */
-  def generateLiteConnectUrl(liteConnectParameters: LiteConnectParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateLiteConnectUrl(liteConnectParameters: LiteConnectParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "generate", "lite")
 
@@ -215,7 +215,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectGenerateTransferBillPaySwitchParameters 
    */
-  def generateTransferBillPaySwitchUrl(connectGenerateTransferBillPaySwitchParameters: ConnectGenerateTransferBillPaySwitchParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferBillPaySwitchLink]] =
+  def generateTransferBillPaySwitchUrl(connectGenerateTransferBillPaySwitchParameters: ConnectGenerateTransferBillPaySwitchParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferBillPaySwitchLink]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "generate", "transfer", "bill-pay-switch")
 
@@ -241,7 +241,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param transferDepositSwitchParameters 
    */
-  def generateTransferDepositSwitchUrl(transferDepositSwitchParameters: TransferDepositSwitchParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferDepositSwitchLink]] =
+  def generateTransferDepositSwitchUrl(transferDepositSwitchParameters: TransferDepositSwitchParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferDepositSwitchLink]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "generate", "transfer", "deposit-switch")
 
@@ -268,7 +268,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param appName Unique name of the application provided to Mastercard during app registration.
    * @param productCode Filter the results by product code (a unique billing code assigned to each Open Finance product used). Specify either one single product or multiple products separated by commas.
    */
-  def getAllExperience(appName: String, productCode: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Experiences]]] =
+  def getAllExperience(appName: String, productCode: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Experiences]]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "experiences")
         .addQuerySegments(ParamEncoding.query("productCode", productCode, ParamStyle.FORM, false))
@@ -294,7 +294,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectEmailParameters 
    */
-  def sendConnectEmail(connectEmailParameters: ConnectEmailParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
+  def sendConnectEmail(connectEmailParameters: ConnectEmailParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "send", "email")
 
@@ -320,7 +320,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectJointBorrowerEmailParameters 
    */
-  def sendJointBorrowerConnectEmail(connectJointBorrowerEmailParameters: ConnectJointBorrowerEmailParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
+  def sendJointBorrowerConnectEmail(connectJointBorrowerEmailParameters: ConnectJointBorrowerEmailParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "send", "email", "jointBorrower")
 
@@ -346,7 +346,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param microEntryVerifyRequestParameter 
    */
-  def verifyMicroEntryMicrodeposit(microEntryVerifyRequestParameter: MicroEntryVerifyRequestParameter)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def verifyMicroEntryMicrodeposit(microEntryVerifyRequestParameter: MicroEntryVerifyRequestParameter)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "v2", "generate", "microentry", "verify")
 

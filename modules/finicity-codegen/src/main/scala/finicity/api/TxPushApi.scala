@@ -70,7 +70,7 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param accountId The account ID
    * @param testTxPushTransaction 
    */
-  def createTxPushTestTransaction(customerId: String, accountId: String, testTxPushTransaction: TestTxPushTransaction)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedTestTxPushTransaction]] =
+  def createTxPushTestTransaction(customerId: String, accountId: String, testTxPushTransaction: TestTxPushTransaction)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedTestTxPushTransaction]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -100,7 +100,7 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param customerId A customer ID
    * @param subscriptionId The subscription ID
    */
-  def deleteTxPushSubscription(customerId: String, subscriptionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteTxPushSubscription(customerId: String, subscriptionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val subscriptionIdPathParam = ParamEncoding.path("subscriptionId", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -128,7 +128,7 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def disableTxPushNotifications(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def disableTxPushNotifications(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -157,7 +157,7 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
    * @param accountId The account ID
    * @param txPushSubscriptionParameters 
    */
-  def subscribeToTxPushNotifications(customerId: String, accountId: String, txPushSubscriptionParameters: TxPushSubscriptionParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TxPushSubscriptions]] =
+  def subscribeToTxPushNotifications(customerId: String, accountId: String, txPushSubscriptionParameters: TxPushSubscriptionParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TxPushSubscriptions]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =

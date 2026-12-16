@@ -74,7 +74,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param prequalificationReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePrequalificationCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
+  def generatePrequalificationCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "preQualVoa")
@@ -106,7 +106,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param prequalificationReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePrequalificationNonCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
+  def generatePrequalificationNonCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "assetSummary")
@@ -138,7 +138,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param vOAReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOAReport(customerId: String, vOAReportConstraints: VOAReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAReportAck]] =
+  def generateVOAReport(customerId: String, vOAReportConstraints: VOAReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voa")
@@ -170,7 +170,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param vOAWithIncomeReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOAWithIncomeReport(customerId: String, vOAWithIncomeReportConstraints: VOAWithIncomeReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAWithIncomeReportAck]] =
+  def generateVOAWithIncomeReport(customerId: String, vOAWithIncomeReportConstraints: VOAWithIncomeReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAWithIncomeReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voaHistory")

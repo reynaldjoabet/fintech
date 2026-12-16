@@ -67,7 +67,7 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getCustomerAccountSimple(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountSimple]] =
+  def getCustomerAccountSimple(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -95,7 +95,7 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    */
-  def getCustomerAccountsByInstitutionLoginSimple(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
+  def getCustomerAccountsByInstitutionLoginSimple(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -123,7 +123,7 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param institutionId The institution ID
    */
-  def getCustomerAccountsByInstitutionSimple(customerId: String, institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
+  def getCustomerAccountsByInstitutionSimple(customerId: String, institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -150,7 +150,7 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * 
    * @param customerId A customer ID
    */
-  def getCustomerAccountsSimple(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
+  def getCustomerAccountsSimple(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", "simple")

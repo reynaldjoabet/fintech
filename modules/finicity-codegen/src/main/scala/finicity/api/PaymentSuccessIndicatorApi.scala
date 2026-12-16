@@ -72,7 +72,7 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving CRA reports.
    * @param paymentSuccessIndicatorsProperties 
    */
-  def generateFcraPaymentSuccessIndicators(customerId: String, accountId: String, purpose: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
+  def generateFcraPaymentSuccessIndicators(customerId: String, accountId: String, purpose: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -106,7 +106,7 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param accountId The account ID
    * @param paymentSuccessIndicatorsProperties 
    */
-  def generatePaymentSuccessIndicators(customerId: String, accountId: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
+  def generatePaymentSuccessIndicators(customerId: String, accountId: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -139,7 +139,7 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param payRequestId Unique identifier of the Payments request
    * @param includeReasons If this parameter is true, the reasons codes will be provided in the results. Otherwise, the reasons will be omitted.
    */
-  def getFcraPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], FcraPaymentSuccessIndicators]] =
+  def getFcraPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], FcraPaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, ParamStyle.SIMPLE, false)
@@ -172,7 +172,7 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param payRequestId Unique identifier of the Payments request
    * @param includeReasons If this parameter is true, the reasons codes will be provided in the results. Otherwise, the reasons will be omitted.
    */
-  def getPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
+  def getPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, ParamStyle.SIMPLE, false)

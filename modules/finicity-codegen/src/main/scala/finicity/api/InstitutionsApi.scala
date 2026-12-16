@@ -73,7 +73,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param `type` The certified product type(s) to filter by. For example, if “type=voa”, only institutions with the certified product type “voa” will be returned (i.e. where “voa=true” for that institution). Multiple types may be specified. For example, “type=voa,voi,ach” will only return institutions certified for “voa”, “voi”, and “ach”. Product types include \"transAgg\", \"ach\", \"stateAgg\", \"voi\", \"voa\", \"aha\", \"availBalance\", and \"accountOwner\".
    * @param supportedCountries A two-letter country code, or a list of comma separated two-letter country codes. This query parameter is used to ensure that all institution search results are supported in the county specified. The default is “*” for all countries.
    */
-  def getCertifiedInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutions]] =
+  def getCertifiedInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutions]] =
     val requestURL =
       ParamEncoding.url(baseUri, "institution", "v2", "certifiedInstitutions")
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
@@ -106,7 +106,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param `type` The certified product type(s) to filter by. For example, if “type=voa”, only institutions with the certified product type “voa” will be returned (i.e. where “voa=true” for that institution). Multiple types may be specified. For example, “type=voa,voi,ach” will only return institutions certified for “voa”, “voi”, and “ach”. Product types include \"transAgg\", \"ach\", \"stateAgg\", \"voi\", \"voa\", \"aha\", \"availBalance\", and \"accountOwner\".
    * @param supportedCountries A two-letter country code, or a list of comma separated two-letter country codes. This query parameter is used to ensure that all institution search results are supported in the county specified. The default is “*” for all countries.
    */
-  def getCertifiedInstitutionsWithRSSD(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutionsWithRssd]] =
+  def getCertifiedInstitutionsWithRSSD(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutionsWithRssd]] =
     val requestURL =
       ParamEncoding.url(baseUri, "institution", "v2", "certifiedInstitutions", "rssd")
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
@@ -136,7 +136,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * 
    * @param institutionId The institution ID
    */
-  def getInstitution(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionWrapper]] =
+  def getInstitution(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionWrapper]] =
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "institution", "v2", "institutions", institutionIdPathParam)
@@ -162,7 +162,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * 
    * @param institutionId The institution ID
    */
-  def getInstitutionBranding(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BrandingWrapper]] =
+  def getInstitutionBranding(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BrandingWrapper]] =
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "institution", "v2", "institutions", institutionIdPathParam, "branding")
@@ -191,7 +191,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param `type` The certified product type to filter by. For example, if “type=voa”, only institutions with the certified product type “voa” will be returned (i.e. where “voa=true” for that institution). Product types include \"transAgg\", \"ach\", \"stateAgg\", \"voi\", \"voa\", \"aha\", \"availBalance\", and \"accountOwner\".
    * @param supportedCountries A two-letter country code, or a list of comma separated two-letter country codes. This query parameter is used to ensure that all institution search results are supported in the county specified. The default is “*” for all countries.
    */
-  def getInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Institutions]] =
+  def getInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Institutions]] =
     val requestURL =
       ParamEncoding.url(baseUri, "institution", "v2", "institutions")
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
@@ -221,7 +221,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * 
    * @param routingNumber Institution routing number
    */
-  def getInstitutionsByRoutingNumber(routingNumber: Int)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetInstitutionsByRoutingNumber200Response]] =
+  def getInstitutionsByRoutingNumber(routingNumber: Int)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetInstitutionsByRoutingNumber200Response]] =
     val routingNumberPathParam = ParamEncoding.path("routing_number", routingNumber, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "institution", "v1", "institutions", "routingNumber", routingNumberPathParam)

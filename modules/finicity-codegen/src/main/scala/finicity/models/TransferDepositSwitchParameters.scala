@@ -12,6 +12,8 @@
 package finicity.models
 
 import com.github.plokhotnyuk.jsoniter_scala.circe.JsoniterScalaCodec.*
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import finicity.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
 case class TransferDepositSwitchParameters(
@@ -46,13 +48,7 @@ object TransferDepositSwitchParameters:
     case `unknown_default_open_api`
 
   object Language:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given languageCodec: JsonValueCodec[Language] = finicity.EnumCodec.withUnknownCase(
-      Language.values,
-      Language.`unknown_default_open_api`,
-      "en",
-      "es",
-      "unknown_default_open_api",
-    )
+    given languageCodec: JsonValueCodec[Language] =
+      new StringEnumCodec[Language](Language.values, withUnknownCase = true):
+        def encodeValue(x: Language, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end TransferDepositSwitchParameters

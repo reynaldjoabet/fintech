@@ -67,7 +67,7 @@ case class PayStatementsApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param customerId A customer ID
    * @param payStatement 
    */
-  def storeCustomerPayStatement(customerId: String, payStatement: PayStatement)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Asset]] =
+  def storeCustomerPayStatement(customerId: String, payStatement: PayStatement)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Asset]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "payStatements")

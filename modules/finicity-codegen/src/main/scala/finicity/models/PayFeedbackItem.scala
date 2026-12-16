@@ -12,6 +12,8 @@
 package finicity.models
 
 import java.time.LocalDate
+import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
+import finicity.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
   /**
@@ -55,28 +57,16 @@ object PayFeedbackItem:
     case `unknown_default_open_api`
 
   object Product:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given productCodec: JsonValueCodec[Product] = finicity.EnumCodec.withUnknownCase(
-      Product.values,
-      Product.`unknown_default_open_api`,
-      "PSI",
-      "ACH",
-      "unknown_default_open_api",
-    )
+    given productCodec: JsonValueCodec[Product] =
+      new StringEnumCodec[Product](Product.values, withUnknownCase = true):
+        def encodeValue(x: Product, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Settled:
     case `Y`
     case `N`
     case `unknown_default_open_api`
 
   object Settled:
-    import com.github.plokhotnyuk.jsoniter_scala.core.*
-    /** Reads and writes the wire value, given in the order of the cases. */
-    given settledCodec: JsonValueCodec[Settled] = finicity.EnumCodec.withUnknownCase(
-      Settled.values,
-      Settled.`unknown_default_open_api`,
-      "Y",
-      "N",
-      "unknown_default_open_api",
-    )
+    given settledCodec: JsonValueCodec[Settled] =
+      new StringEnumCodec[Settled](Settled.values, withUnknownCase = true):
+        def encodeValue(x: Settled, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end PayFeedbackItem

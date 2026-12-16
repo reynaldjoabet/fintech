@@ -74,7 +74,7 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param foresightAnalyticsReportFirstThirdPartyConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateForesightAnalyticsFirstThirdPartyNonCraReport(userType: String, foresightAnalyticsReportFirstThirdPartyConstraints: ForesightAnalyticsReportFirstThirdPartyConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsFirstThirdPartyReportAck]] =
+  def generateForesightAnalyticsFirstThirdPartyNonCraReport(userType: String, foresightAnalyticsReportFirstThirdPartyConstraints: ForesightAnalyticsReportFirstThirdPartyConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsFirstThirdPartyReportAck]] =
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "reports", "foresight-analytics", "userTypes", userTypePathParam)
@@ -107,7 +107,7 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param foresightAnalyticsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateForesightAnalyticsNonCraReport(customerId: String, userType: String, foresightAnalyticsReportConstraints: ForesightAnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsReportAck]] =
+  def generateForesightAnalyticsNonCraReport(customerId: String, userType: String, foresightAnalyticsReportConstraints: ForesightAnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -141,7 +141,7 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param paymentRiskInsightsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePaymentRiskInsightsReport(customerId: String, userType: String, paymentRiskInsightsReportConstraints: PaymentRiskInsightsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentRiskInsightsReportAck]] =
+  def generatePaymentRiskInsightsReport(customerId: String, userType: String, paymentRiskInsightsReportConstraints: PaymentRiskInsightsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentRiskInsightsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =

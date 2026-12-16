@@ -68,7 +68,7 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
    * @param customerId A customer ID
    * @param sBCAMetricsReportConstraints 
    */
-  def generateSBCAMetricsReport(customerId: String, sBCAMetricsReportConstraints: SBCAMetricsReportConstraints)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GenerateSBCAMetricsReport200Response]] =
+  def generateSBCAMetricsReport(customerId: String, sBCAMetricsReportConstraints: SBCAMetricsReportConstraints)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GenerateSBCAMetricsReport200Response]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "sbca")
@@ -102,7 +102,7 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
    * @param stateProvinceRegion The state, province, department or region abbreviation in the merchant's address will vary based on the country code.
    * @param postalCode The postal code in the merchant's address. Expected format will be determined based on the country_code.
    */
-  def getLocationMatches(idType: Option[String] = scala.None, idValue: Option[String] = scala.None, merchantName: Option[String] = scala.None, streetAddress: Option[String] = scala.None, city: Option[String] = scala.None, stateProvinceRegion: Option[String] = scala.None, postalCode: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LocationMatches]] =
+  def getLocationMatches(idType: Option[String] = scala.None, idValue: Option[String] = scala.None, merchantName: Option[String] = scala.None, streetAddress: Option[String] = scala.None, city: Option[String] = scala.None, stateProvinceRegion: Option[String] = scala.None, postalCode: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LocationMatches]] =
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "sbca", "location-matches")
         .addQuerySegments(ParamEncoding.query("idType", idType, ParamStyle.FORM, true))

@@ -71,7 +71,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param newCustomer 
    */
-  def addCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
+  def addCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v2", "customers", "active")
 
@@ -98,7 +98,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param newCustomer 
    */
-  def addTestingCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
+  def addTestingCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v2", "customers", "testing")
 
@@ -125,7 +125,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def deleteCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam)
@@ -151,7 +151,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def getCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetCustomer200Response]] =
+  def getCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetCustomer200Response]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam)
@@ -177,7 +177,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def getCustomerWithAppData(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerWithAppData]] =
+  def getCustomerWithAppData(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerWithAppData]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "application")
@@ -207,7 +207,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * @param start Represents the index of the first record to return within a batch of `limit`.  Example:   - `limit=15&start=1`; records 1–15   - `limit=15&start=16`; records 16–30 
    * @param limit Maximum number of results per page
    */
-  def getCustomers(username: Option[String] = scala.None, `type`: Option[String] = scala.None, search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Customers]] =
+  def getCustomers(username: Option[String] = scala.None, `type`: Option[String] = scala.None, search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Customers]] =
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers")
         .addQuerySegments(ParamEncoding.query("username", username, ParamStyle.FORM, true))
@@ -239,7 +239,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * @param customerId A customer ID
    * @param customerUpdate 
    */
-  def modifyCustomer(customerId: String, customerUpdate: CustomerUpdate)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def modifyCustomer(customerId: String, customerUpdate: CustomerUpdate)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam)

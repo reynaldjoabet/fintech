@@ -70,7 +70,7 @@ case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (base
    * @param analyticsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePaymentHistoryReport(customerId: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
+  def generatePaymentHistoryReport(customerId: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "reports", "payment-history", "userTypes", "business")

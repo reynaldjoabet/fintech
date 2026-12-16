@@ -68,7 +68,7 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getAccountOwner(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwner]] =
+  def getAccountOwner(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwner]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -97,7 +97,7 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param withInsights If this parameter is true, Identity Insights data will be returned along with the account owner information
    * @param metaData OBAO is a program that is being offered to Mastercard issuers where when the new account is issued a Mastercard Debit or Prepaid account. OBAO offered partners will not be charged for ACH, AOV, and Balance API.
    */
-  def getAccountOwnerDetails(customerId: String, accountId: String, withInsights: Option[Boolean] = scala.None, metaData: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwnerHolders]] =
+  def getAccountOwnerDetails(customerId: String, accountId: String, withInsights: Option[Boolean] = scala.None, metaData: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwnerHolders]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =

@@ -68,7 +68,7 @@ case class InstantOnboardingApi[Auth <: finicity.Authorization] private (baseUrl
    * 
    * @param connectGenerateInstantOnboarding 
    */
-  def generateInstantOnboardingConnectUrl(connectGenerateInstantOnboarding: ConnectGenerateInstantOnboarding)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GlobalHostLink]] =
+  def generateInstantOnboardingConnectUrl(connectGenerateInstantOnboarding: ConnectGenerateInstantOnboarding)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GlobalHostLink]] =
     val requestURL =
       ParamEncoding.url(baseUri, "connect", "generate", "instant-onboarding")
 
@@ -94,7 +94,7 @@ case class InstantOnboardingApi[Auth <: finicity.Authorization] private (baseUrl
    * 
    * @param getUserDetailsRequest 
    */
-  def getUserDetails(getUserDetailsRequest: GetUserDetailsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetUserDetails200Response]] =
+  def getUserDetails(getUserDetailsRequest: GetUserDetailsRequest)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetUserDetails200Response]] =
     val requestURL =
       ParamEncoding.url(baseUri, "users", "details")
 

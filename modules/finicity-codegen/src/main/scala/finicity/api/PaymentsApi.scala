@@ -69,7 +69,7 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getAccountACHDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ACHDetails]] =
+  def getAccountACHDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ACHDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -97,7 +97,7 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getAccountPaymentInstructionDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentInstructions]] =
+  def getAccountPaymentInstructionDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentInstructions]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -125,7 +125,7 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getAvailableBalance(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AvailableBalance]] =
+  def getAvailableBalance(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AvailableBalance]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -154,7 +154,7 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param accountId The account ID
    * @param balanceCacheInterval `balance_cache_interval` (in minutes) is used at server side to decide whether to return existing cached balance or retrieve from financial institution in real-time. Details explained below: 1. If not provided, a predefined default interval of 30 minutes is used. 2. If set to `0`, live balance is always retrieved from the financial institution. 3. If set to a value greater than `0`, cached balance is returned only when cache age is within the interval; otherwise live balance is retrieved.
    */
-  def getAvailableBalanceLive(customerId: String, accountId: String, balanceCacheInterval: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AvailableBalance]] =
+  def getAvailableBalanceLive(customerId: String, accountId: String, balanceCacheInterval: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AvailableBalance]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -183,7 +183,7 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getLoanPaymentDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LoanPaymentDetails]] =
+  def getLoanPaymentDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LoanPaymentDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =

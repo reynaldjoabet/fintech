@@ -81,7 +81,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param toDate Transactions up to and including this date will be incorporated into the report. It should be later than the fromDate.
    * @param includePending If pending transactions must be included
    */
-  def generateTransactionsReport(customerId: String, transactionsReportConstraints: TransactionsReportConstraints, callbackUrl: Option[String] = scala.None, fromDate: Option[Long] = scala.None, toDate: Option[Long] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionsReportAck]] =
+  def generateTransactionsReport(customerId: String, transactionsReportConstraints: TransactionsReportConstraints, callbackUrl: Option[String] = scala.None, fromDate: Option[Long] = scala.None, toDate: Option[Long] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "transactions")
@@ -119,7 +119,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param sort Date sort order: \"asc\" for ascending, \"desc\" for descending
    * @param includePending If pending transactions must be included
    */
-  def getAllCustomerTransactions(customerId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
+  def getAllCustomerTransactions(customerId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v3", "customers", customerIdPathParam, "transactions")
@@ -158,7 +158,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param sort Date sort order: \"asc\" for ascending, \"desc\" for descending
    * @param includePending If pending transactions must be included
    */
-  def getCustomerAccountTransactions(customerId: String, accountId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
+  def getCustomerAccountTransactions(customerId: String, accountId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -192,7 +192,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param transactionId A transaction ID
    */
-  def getCustomerTransaction(customerId: String, transactionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
+  def getCustomerTransaction(customerId: String, transactionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val transactionIdPathParam = ParamEncoding.path("transactionId", transactionId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -220,7 +220,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param accountIds 
    */
-  def getRecurringTransactions(customerId: String, accountIds: Option[AccountIds] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RecurringTransactionsDetails]] =
+  def getRecurringTransactions(customerId: String, accountIds: Option[AccountIds] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RecurringTransactionsDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "customers", customerIdPathParam, "recurring-transactions")
@@ -248,7 +248,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param uniqueTransactionId A globally unique transaction identifier in the format \"accountId-transactionId\".
    */
-  def getTransactionByUniqueTransactionId(customerId: String, uniqueTransactionId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
+  def getTransactionByUniqueTransactionId(customerId: String, uniqueTransactionId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val uniqueTransactionIdPathParam = ParamEncoding.path("uniqueTransactionId", uniqueTransactionId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -276,7 +276,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param refreshId Unique identifier for the refresh request
    */
-  def getTransactionRefreshStatus(customerId: String, refreshId: UUID)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshStatusDetails]] =
+  def getTransactionRefreshStatus(customerId: String, refreshId: UUID)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshStatusDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val refreshIdPathParam = ParamEncoding.path("refreshId", refreshId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -305,7 +305,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def loadHistoricTransactionsForCustomerAccount(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def loadHistoricTransactionsForCustomerAccount(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
@@ -333,7 +333,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param initiateNewTransactionRefresh 
    */
-  def refreshTransactions(customerId: String, initiateNewTransactionRefresh: Option[InitiateNewTransactionRefresh] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshInitiated]] =
+  def refreshTransactions(customerId: String, initiateNewTransactionRefresh: Option[InitiateNewTransactionRefresh] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshInitiated]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "customers", customerIdPathParam, "transactions", "refreshes")

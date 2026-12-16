@@ -66,7 +66,7 @@ case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl:
    * 
    * @param thirdPartyAccessKeyData 
    */
-  def generateThirdPartyAccessKey(thirdPartyAccessKeyData: ThirdPartyAccessKeyData)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ThirdPartyAccessKeyReceiptData]] =
+  def generateThirdPartyAccessKey(thirdPartyAccessKeyData: ThirdPartyAccessKeyData)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ThirdPartyAccessKeyReceiptData]] =
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "accessKey")
 
@@ -93,7 +93,7 @@ case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl:
    * 
    * @param consentReceiptId Third party access key receipt ID
    */
-  def revokeThirdPartyAccessKey(consentReceiptId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def revokeThirdPartyAccessKey(consentReceiptId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consentReceiptId", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "accessKey", consentReceiptIdPathParam)
@@ -120,7 +120,7 @@ case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl:
    * @param consentReceiptId Third party access key receipt ID
    * @param thirdPartyAccessKeyData 
    */
-  def updateThirdPartyAccessKey(consentReceiptId: String, thirdPartyAccessKeyData: ThirdPartyAccessKeyData)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ThirdPartyAccessKeyReceiptData]] =
+  def updateThirdPartyAccessKey(consentReceiptId: String, thirdPartyAccessKeyData: ThirdPartyAccessKeyData)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ThirdPartyAccessKeyReceiptData]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consentReceiptId", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "accessKey", consentReceiptIdPathParam)

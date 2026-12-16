@@ -80,7 +80,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param payStatementReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePayStatementReport(customerId: String, payStatementReportConstraints: PayStatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayStatementReportAck]] =
+  def generatePayStatementReport(customerId: String, payStatementReportConstraints: PayStatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayStatementReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "payStatement")
@@ -112,7 +112,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param payrollReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
+  def generateVOEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voePayroll")
@@ -144,7 +144,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOETransactionsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOETransactionsReport(customerId: String, vOETransactionsReportConstraints: VOETransactionsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOETransactionsReportAck]] =
+  def generateVOETransactionsReport(customerId: String, vOETransactionsReportConstraints: VOETransactionsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOETransactionsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voeTransactions")
@@ -176,7 +176,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOIEReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOIEPaystubReport(customerId: String, vOIEReportConstraints: VOIEReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubReportAck]] =
+  def generateVOIEPaystubReport(customerId: String, vOIEReportConstraints: VOIEReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voieTxVerify", "withStatement")
@@ -208,7 +208,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOIEWithTXVerifyReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOIEPaystubWithTXVerifyReport(customerId: String, vOIEWithTXVerifyReportConstraints: VOIEWithTXVerifyReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubWithTXVerifyReportAck]] =
+  def generateVOIEPaystubWithTXVerifyReport(customerId: String, vOIEWithTXVerifyReportConstraints: VOIEWithTXVerifyReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubWithTXVerifyReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voieTxVerify", "withInterview")
@@ -240,7 +240,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOIReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOIReport(customerId: String, vOIReportConstraints: VOIReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIReportAck]] =
+  def generateVOIReport(customerId: String, vOIReportConstraints: VOIReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voi")
@@ -272,7 +272,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param payrollReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def refreshVOIEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
+  def refreshVOIEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
       ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voiePayroll")
