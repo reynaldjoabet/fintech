@@ -37,6 +37,9 @@ object PaymentHistoryReportApi:
     PaymentHistoryReportApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PaymentHistoryReportApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -70,7 +73,7 @@ case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (base
   def generatePaymentHistoryReport(customerId: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "reports", "payment-history", "userTypes", "business")
+      ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "reports", "payment-history", "userTypes", "business")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -78,7 +81,7 @@ case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (base
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(analyticsReportConstraints))
-      .response(asJson[AnalyticsReportAck])
+      .body(jsonBody(analyticsReportConstraints))
+      .response(asJsonBody[AnalyticsReportAck])
 
 end PaymentHistoryReportApi

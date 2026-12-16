@@ -40,6 +40,9 @@ object AccountValidationAssistanceApi:
     AccountValidationAssistanceApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): AccountValidationAssistanceApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -72,13 +75,13 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
+      ParamEncoding.url(baseUri, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[MicroDepositDetails])
+      .response(asJsonBody[MicroDepositDetails])
 
   /**
    * Initiate the micro entries to customer's account.  Two random micro amounts less than a dollar each will be deposited to provided customer's account.    _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -101,15 +104,15 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
   def initiateMicroAmountDeposits(customerId: String, microDepositInitiation: MicroDepositInitiation)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InitiatedMicroDeposit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam)
+      ParamEncoding.url(baseUri, "microentry", "v1", "customers", customerIdPathParam)
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(microDepositInitiation))
-      .response(asJson[InitiatedMicroDeposit])
+      .body(jsonBody(microDepositInitiation))
+      .response(asJsonBody[InitiatedMicroDeposit])
 
   /**
    * Verify the micro entries as received by customer in customer's account. Customer needs to verify the micro amounts received in customer's account. `customerId` and `accountId` are the identifiers of the customer and account  receiving the micro entries.    _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -132,14 +135,14 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "amounts")
+      ParamEncoding.url(baseUri, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "amounts")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(microDepositVerification))
-      .response(asJson[VerifiedMicroDeposit])
+      .body(jsonBody(microDepositVerification))
+      .response(asJsonBody[VerifiedMicroDeposit])
 
 end AccountValidationAssistanceApi

@@ -36,6 +36,9 @@ object AccountsApi:
     AccountsApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): AccountsApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -68,7 +71,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -96,7 +99,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -125,14 +128,14 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "accounts", accountIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", customerIdPathParam, "accounts", accountIdPathParam)
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[CustomerAccount])
+      .response(asJsonBody[CustomerAccount])
 
   /**
    * Get all accounts owned by the given customer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -155,7 +158,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
   def getCustomerAccounts(customerId: String, status: Option[String] = scala.None, accountType: Option[String] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_type", accountType, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
@@ -164,7 +167,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[CustomerAccounts])
+      .response(asJsonBody[CustomerAccounts])
 
   /**
    * Get all active accounts owned by the given customer at the given institution.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -187,14 +190,14 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutions", institutionIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "institutions", institutionIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[CustomerAccounts])
+      .response(asJsonBody[CustomerAccounts])
 
   /**
    * Get all accounts associated with the given institution login. All accounts returned are accessible by a single set of credentials on a single institution.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -217,14 +220,14 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[CustomerAccounts])
+      .response(asJsonBody[CustomerAccounts])
 
   /**
    * Refresh account and transaction data for all accounts associated with the  given `customerId` with a connection to the institution.  Client apps are not permitted to automate calls to the Refresh services. Active accounts are automatically refreshed by Finicity once per day. Because many financial institutions only post transactions once per day, calling Refresh services repeatedly is usually a waste of resources and is not recommended.  Apps may call Refresh services for a specific customer when there is a specific business case for the need of data that is up to date as of the moment. Please discuss with your account manager and systems engineer for further clarification.  The recommended timeout setting for this request is 180 seconds in order to receive a response. However, you can terminate the connection after making the call the operation will still complete. You will have to pull the account records to check for an updated aggregation attempt date to know when the refresh is complete.  Note: Do not use this service if you use Data Access Tiers.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -245,14 +248,14 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
   def refreshCustomerAccounts(customerId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[CustomerAccounts])
+      .response(asJsonBody[CustomerAccounts])
 
   /**
    * Refresh account and transaction data for all accounts associated with a given `institutionLoginId` with a connection to the institution.  Client apps are not permitted to automate calls to the Refresh services. Active accounts are automatically refreshed by Finicity once per day. Because many financial institutions only post transactions once per day, calling Refresh repeatedly is usually a waste of resources and is not recommended.  Apps may call Refresh services for a specific customer when there is a specific business case for the need of data that is up to date as of the moment. Please discuss with your account manager and systems engineer for further clarification.  The recommended timeout setting for this request is 180 seconds in order to receive a response. However, you can terminate the connection after making the call the operation will still complete. You will have to pull the account records to check for an updated aggregation attempt date to know when the refresh is complete.  Note: Do not use this service if you use Data Access Tiers.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -277,7 +280,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("toDate", toDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("fromDate", fromDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
@@ -286,7 +289,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
       .method(Method.POST, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[CustomerAccounts])
+      .response(asJsonBody[CustomerAccounts])
 
   /**
    * Refresh account and transaction data for all accounts associated with a given `institutionLoginId` with a connection to the institution. Client apps are not permitted to automate calls to the Refresh services. Active accounts are automatically refreshed by Finicity once per day.  Apps may call Refresh services for a specific customer when there is a specific business case for the need of data that is up to date as of the moment. Please discuss with your account manager and systems engineer for further clarification.  Note: Use this service for Data Access Tiers ASD, AFD and ATD.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -308,7 +311,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -335,7 +338,7 @@ case class AccountsApi[Auth <: finicity.Authorization] private (baseUrl: String,
   def refreshCustomerAccountsV2(customerId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", customerIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest

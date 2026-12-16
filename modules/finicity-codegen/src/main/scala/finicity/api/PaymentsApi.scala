@@ -38,6 +38,9 @@ object PaymentsApi:
     PaymentsApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PaymentsApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -70,13 +73,13 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "details")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "details")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[ACHDetails])
+      .response(asJsonBody[ACHDetails])
 
   /**
    * Return the real account number and routing number details for an ACH payment along with the supported payment instruction details. The response indicates whether the account can receive/send RTP and FedNow instant payments. For each payment type, transferInEnabled is true if the account can receive the payment type and transferOutEnabled is true if the account can send the payment type.  Note: this is a premium service, billable per every successful API call.  _Supported account types_: \"checking\", \"savings\", \"moneyMarket\"  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -98,13 +101,13 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "details")
+      ParamEncoding.url(baseUri, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "details")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PaymentInstructions])
+      .response(asJsonBody[PaymentInstructions])
 
   /**
    * _This endpoint will no longer be available after June 2025. You must transition to using the regular Get Available Balance endpoint, which can return either live or cached data depending on your requirements._  Retrieve the latest cached available and cleared account balances for a customer. Since we update and store balances throughout the day, this is the most accurate balance information available when a connection to a financial institution is unavailable or when a faster response is needed. Only deposit account types are supported: Checking, Savings, Money Market, and CD.  Note: this is a premium service, billable per every successful API call. Enrollment is required.  _Supported account types_: \"checking\", \"savings\", \"moneyMarket\", \"cd\"  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -126,13 +129,13 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "availableBalance")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "availableBalance")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[AvailableBalance])
+      .response(asJsonBody[AvailableBalance])
 
   /**
    * Retrieve the available and cleared account balances for a single account in real-time directly from a financial institution.  You can define an additional query parameter `balance_cache_interval` (in minutes) to control cache usage: 1. If not provided, a predefined default interval of 30 minutes is used. 2. If set to `0`, live balance is always retrieved from the financial institution. 3. If set to a value greater than `0`, cached balance is returned only when cache age is within the interval; otherwise live balance is retrieved.  Note: this is a premium service, billable per every successful API call.  _Supported account types_: \"checking\", \"savings\", \"moneyMarket\", \"cd\"  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -155,14 +158,14 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "availableBalance", "live")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "availableBalance", "live")
         .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[AvailableBalance])
+      .response(asJsonBody[AvailableBalance])
 
   /**
    * Return the loan payment details of the customer for a loan-type account.  Note: this is a premium service, billable per every successful API call.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -184,12 +187,12 @@ case class PaymentsApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "accounts", accountIdPathParam, "loanDetails")
+      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", customerIdPathParam, "accounts", accountIdPathParam, "loanDetails")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[LoanPaymentDetails])
+      .response(asJsonBody[LoanPaymentDetails])
 
 end PaymentsApi

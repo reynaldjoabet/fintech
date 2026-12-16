@@ -36,6 +36,9 @@ object BusinessesAPIApi:
     BusinessesAPIApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): BusinessesAPIApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -66,15 +69,15 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
   def addBusinessDetails(customerId: String, newBusiness: NewBusiness)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Business]] =
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "business-services", "customers", customerIdPathParam, "businesses")
+      ParamEncoding.url(baseUri, "business-services", "customers", customerIdPathParam, "businesses")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(newBusiness))
-      .response(asJson[Business])
+      .body(jsonBody(newBusiness))
+      .response(asJsonBody[Business])
 
   /**
    * Retrieve business details associated with a specific customer. By providing the unique customer identifier, details about the associated business can be accessed.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -92,13 +95,13 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
   def getBusinessByCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Business]]] =
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "business-services", "customers", customerIdPathParam, "businesses")
+      ParamEncoding.url(baseUri, "business-services", "customers", customerIdPathParam, "businesses")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[Seq[Business]])
+      .response(asJsonBody[Seq[Business]])
 
   /**
    * Retrieve business details.  _Supported regions_: ![\\U0001F1FA\\U0001F1F8](https://flagcdn.com/20x15/us.png)
@@ -116,13 +119,13 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
   def getBusinessById(businessId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Business]]] =
     val businessIdPathParam = ParamEncoding.path("business_id", businessId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "business-services", "businesses", businessIdPathParam)
+      ParamEncoding.url(baseUri, "business-services", "businesses", businessIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[Seq[Business]])
+      .response(asJsonBody[Seq[Business]])
 
   /**
    * Update the details of a business based on its unique identifier. By providing the specific business ID and the updated information in the request, modifications can be made to the business's profile.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -141,14 +144,14 @@ case class BusinessesAPIApi[Auth <: finicity.Authorization] private (baseUrl: St
   def updateBusiness(businessId: String, newBusiness: NewBusiness)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Business]] =
     val businessIdPathParam = ParamEncoding.path("business_id", businessId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "business-services", "businesses", businessIdPathParam)
+      ParamEncoding.url(baseUri, "business-services", "businesses", businessIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(newBusiness))
-      .response(asJson[Business])
+      .body(jsonBody(newBusiness))
+      .response(asJsonBody[Business])
 
 end BusinessesAPIApi

@@ -39,6 +39,9 @@ object PortfoliosApi:
     PortfoliosApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PortfoliosApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -72,13 +75,13 @@ case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: Strin
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "consumers", consumerIdPathParam, "portfolios", portfolioIdPathParam)
+      ParamEncoding.url(baseUri, "decisioning", "v1", "consumers", consumerIdPathParam, "portfolios", portfolioIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PortfolioWithConsumerSummary])
+      .response(asJsonBody[PortfolioWithConsumerSummary])
 
   /**
    * Return a portfolio of most recently generated reports for each report type for the given customer. If there are multiple reports that were generated for a report type (VOA, VOI, etc.), only the most recently generated report for the type will be returned.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png) 
@@ -101,13 +104,13 @@ case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: Strin
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "customers", customerIdPathParam, "portfolios", portfolioIdPathParam)
+      ParamEncoding.url(baseUri, "decisioning", "v1", "customers", customerIdPathParam, "portfolios", portfolioIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PortfolioSummary])
+      .response(asJsonBody[PortfolioSummary])
 
   /**
    * Returns a summary for a single portfolio. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -128,12 +131,12 @@ case class PortfoliosApi[Auth <: finicity.Authorization] private (baseUrl: Strin
   def getPortfolioByPathParamPortFolioID(portfolioId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PortfolioSummaryForSinglePortfolio]] =
     val portfolioIdPathParam = ParamEncoding.path("portfolioId", portfolioId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "portfolios", portfolioIdPathParam)
+      ParamEncoding.url(baseUri, "decisioning", "v1", "portfolios", portfolioIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(onlyForStatus(code => code == 200, asJson[PortfolioSummaryForSinglePortfolio]))
+      .response(onlyForStatus(code => code == 200, asJsonBody[PortfolioSummaryForSinglePortfolio]))
 
 end PortfoliosApi

@@ -35,6 +35,9 @@ object PaymentEnablementBundleApi:
     PaymentEnablementBundleApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PaymentEnablementBundleApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -70,7 +73,7 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "accounts", accountIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "accounts", accountIdPathParam)
         .addQuerySegments(ParamEncoding.query("include", include, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
@@ -79,7 +82,7 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PaymentEnablementBundle])
+      .response(asJsonBody[PaymentEnablementBundle])
 
   /**
    * This bundled API returns any or all of the Payments endpoints in one API call using institution login ID. This includes, Account Simple details, ACH details, Account Owner, and Account Balance. This requires initial setup to determine which endpoints are included in the API response. For Account Balance, You can define an additional query parameter `balance_cache_interval` to specify the time interval of the last cached balance.  This parameter is used by the server to determine whether the cached balance is still valid or if it needs to be refreshed.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -104,7 +107,7 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("include", include, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
@@ -113,6 +116,6 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PaymentEnablementBundle])
+      .response(asJsonBody[PaymentEnablementBundle])
 
 end PaymentEnablementBundleApi

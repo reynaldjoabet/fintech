@@ -38,6 +38,9 @@ object TxPushApi:
     TxPushApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): TxPushApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -71,15 +74,15 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(testTxPushTransaction))
-      .response(asJson[CreatedTestTxPushTransaction])
+      .body(jsonBody(testTxPushTransaction))
+      .response(asJsonBody[CreatedTestTxPushTransaction])
 
   /**
    * Delete a specific subscription to TxPush notifications for the given account. This could be individual deleting the account or transactions events. No more events will be sent for that specific subscription.  For additional details on this process, see [TxPush Listener Service](https://developer.mastercard.com/open-finance-us/documentation/products/manage/tx-push/#setting-up-the-txpush-listener-service).  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -101,7 +104,7 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val subscriptionIdPathParam = ParamEncoding.path("subscriptionId", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "subscriptions", subscriptionIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "subscriptions", subscriptionIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -129,7 +132,7 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "txpush")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "txpush")
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -158,14 +161,14 @@ case class TxPushApi[Auth <: finicity.Authorization] private (baseUrl: String, a
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "txpush")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "txpush")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(txPushSubscriptionParameters))
-      .response(asJson[TxPushSubscriptions])
+      .body(jsonBody(txPushSubscriptionParameters))
+      .response(asJsonBody[TxPushSubscriptions])
 
 end TxPushApi

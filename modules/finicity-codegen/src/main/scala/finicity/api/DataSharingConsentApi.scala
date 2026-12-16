@@ -36,6 +36,9 @@ object DataSharingConsentApi:
     DataSharingConsentApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): DataSharingConsentApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -71,7 +74,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
    */
   def getDataSharingConsentsByCustomerId(customerId: String, status: Option[String] = scala.None, sortBy: Option[String] = scala.None, sortOrder: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, context: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DataSharingConsentReceipts]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "data-sharing-consents")
+      ParamEncoding.url(baseUri, "data-sharing-consents")
         .addQuerySegments(ParamEncoding.query("customer_id", customerId, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("sort_by", sortBy, ParamStyle.FORM, true))
@@ -84,7 +87,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[DataSharingConsentReceipts])
+      .response(asJsonBody[DataSharingConsentReceipts])
 
   /**
    * Retrieve a data sharing consent for a partner by consent receipt ID. _Supported regions_: ![ 🇺🇸 ](https://flagcdn.com/20x15/us.png)
@@ -103,13 +106,13 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
   def getDataSharingConsentsByID(consentReceiptId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DataSharingConsentReceipt]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consent_receipt_id", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "data-sharing-consents", consentReceiptIdPathParam)
+      ParamEncoding.url(baseUri, "data-sharing-consents", consentReceiptIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[DataSharingConsentReceipt])
+      .response(asJsonBody[DataSharingConsentReceipt])
 
   /**
    * Upon revoking, the status of all institutions within the given consent will be revoked and the consent status will be changed to 'INACTIVE'.  _Supported regions_: ![ 🇺🇸 ](https://flagcdn.com/20x15/us.png)
@@ -129,7 +132,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
   def revokeDataSharingConsentById(consentReceiptId: String, updateBy: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consent_receipt_id", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "data-sharing-consents", consentReceiptIdPathParam)
+      ParamEncoding.url(baseUri, "data-sharing-consents", consentReceiptIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -158,7 +161,7 @@ case class DataSharingConsentApi[Auth <: finicity.Authorization] private (baseUr
     val consentReceiptIdPathParam = ParamEncoding.path("consent_receipt_id", consentReceiptId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "data-sharing-consents", consentReceiptIdPathParam, "institutionLogins", institutionLoginIdPathParam)
+      ParamEncoding.url(baseUri, "data-sharing-consents", consentReceiptIdPathParam, "institutionLogins", institutionLoginIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)

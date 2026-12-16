@@ -36,6 +36,9 @@ object IdentityApi:
     IdentityApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): IdentityApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -69,13 +72,13 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(onlyForStatus(code => code == 200, asJson[AccountOwner]))
+      .response(onlyForStatus(code => code == 200, asJsonBody[AccountOwner]))
 
   /**
    * This service retrieves the account details for an account holder from an institution. The following data objects are available.  * Account holders  * Addresses  * Emails  * Phones  * Documentations (not currently available in the US region)  * Identity Insights   Note: The data returned varies from institution to institution as not all of them make the same data available. This is a premium service, billable per each successful API call.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -98,7 +101,7 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
+      ParamEncoding.url(baseUri, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
         .addQuerySegments(ParamEncoding.query("withInsights", withInsights, ParamStyle.FORM, true))
 
     basicRequest
@@ -106,6 +109,6 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
       .headers(ParamEncoding.header("Meta-Data", metaData, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[AccountOwnerHolders])
+      .response(asJsonBody[AccountOwnerHolders])
 
 end IdentityApi

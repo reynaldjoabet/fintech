@@ -38,6 +38,9 @@ object ConsumersApi:
     ConsumersApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ConsumersApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -70,15 +73,15 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
   def createConsumer(customerId: String, newConsumer: NewConsumer)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedConsumer]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "customers", customerIdPathParam, "consumer")
+      ParamEncoding.url(baseUri, "decisioning", "v1", "customers", customerIdPathParam, "consumer")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(newConsumer))
-      .response(asJson[CreatedConsumer])
+      .body(jsonBody(newConsumer))
+      .response(asJsonBody[CreatedConsumer])
 
   /**
    * Get the details of a consumer record by consumer ID.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -98,13 +101,13 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
   def getConsumer(consumerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Consumer]] =
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "consumers", consumerIdPathParam)
+      ParamEncoding.url(baseUri, "decisioning", "v1", "consumers", consumerIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[Consumer])
+      .response(asJsonBody[Consumer])
 
   /**
    * Get the details of a consumer record by customer ID.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -124,13 +127,13 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
   def getConsumerForCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Consumer]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "customers", customerIdPathParam, "consumer")
+      ParamEncoding.url(baseUri, "decisioning", "v1", "customers", customerIdPathParam, "consumer")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[Consumer])
+      .response(asJsonBody[Consumer])
 
   /**
    * Modify an existing consumer. Fields that are not specified will be left unchanged.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -151,14 +154,14 @@ case class ConsumersApi[Auth <: finicity.Authorization] private (baseUrl: String
   def modifyConsumer(consumerId: String, consumerUpdate: ConsumerUpdate)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consumerIdPathParam = ParamEncoding.path("consumerId", consumerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v1", "consumers", consumerIdPathParam)
+      ParamEncoding.url(baseUri, "decisioning", "v1", "consumers", consumerIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(consumerUpdate))
+      .body(jsonBody(consumerUpdate))
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
 end ConsumersApi

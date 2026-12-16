@@ -36,6 +36,9 @@ object TransactionDataEnrichmentApi:
     TransactionDataEnrichmentApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class TransactionDataEnrichmentApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): TransactionDataEnrichmentApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -65,14 +68,14 @@ case class TransactionDataEnrichmentApi[Auth <: finicity.Authorization] private 
    */
   def enrichTransactions(enrichTransactionsPayload: EnrichTransactionsPayload)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EnrichedTransactions]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "data-enrichment", "transactions")
+      ParamEncoding.url(baseUri, "data-enrichment", "transactions")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(enrichTransactionsPayload))
-      .response(asJson[EnrichedTransactions])
+      .body(jsonBody(enrichTransactionsPayload))
+      .response(asJsonBody[EnrichedTransactions])
 
 end TransactionDataEnrichmentApi

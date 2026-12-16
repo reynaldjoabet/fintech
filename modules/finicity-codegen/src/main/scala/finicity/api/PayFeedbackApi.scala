@@ -39,6 +39,9 @@ object PayFeedbackApi:
     PayFeedbackApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class PayFeedbackApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): PayFeedbackApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -68,15 +71,15 @@ case class PayFeedbackApi[Auth <: finicity.Authorization] private (baseUrl: Stri
    */
   def submitPaymentFeedback(payFeedbackRequestProperties: PayFeedbackRequestProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayFeedbackAcknowledgement]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "payments", "feedbacks")
+      ParamEncoding.url(baseUri, "payments", "feedbacks")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(payFeedbackRequestProperties))
-      .response(asJson[PayFeedbackAcknowledgement])
+      .body(jsonBody(payFeedbackRequestProperties))
+      .response(asJsonBody[PayFeedbackAcknowledgement])
 
   /**
    * Submit real-time payment outcomes encrypted at the application layer. The request body contains an opaque encrypted string representing a serialized `PayFeedbackRequestProperties` payload. The response body contains an opaque encrypted string representing a serialized `PayFeedbackAcknowledgement` payload. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -95,14 +98,14 @@ case class PayFeedbackApi[Auth <: finicity.Authorization] private (baseUrl: Stri
    */
   def submitPaymentFeedbackEncrypted(encryptedFeedbackRequestProperties: EncryptedFeedbackRequestProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EncryptedFeedbackResponseProperties]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "payments", "encrypted-feedbacks")
+      ParamEncoding.url(baseUri, "payments", "encrypted-feedbacks")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(encryptedFeedbackRequestProperties))
-      .response(asJson[EncryptedFeedbackResponseProperties])
+      .body(jsonBody(encryptedFeedbackRequestProperties))
+      .response(asJsonBody[EncryptedFeedbackResponseProperties])
 
 end PayFeedbackApi

@@ -39,6 +39,9 @@ object TransferApi:
     TransferApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): TransferApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -69,13 +72,13 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
   def getAllDepositSwitches(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], DepositSwitchesSummary]] =
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "deposit-switches")
+      ParamEncoding.url(baseUri, "transfer", "customers", customerIdPathParam, "deposit-switches")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[DepositSwitchesSummary])
+      .response(asJsonBody[DepositSwitchesSummary])
 
   /**
    * Retrieve summary of deposit switches performed by given external ID. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -95,13 +98,13 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
   def getAllExternalDepositSwitches(externalId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ExternalDepositSwitchesSummary]] =
     val externalIdPathParam = ParamEncoding.path("external_id", externalId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "transfer", "externals", externalIdPathParam, "deposit-switches")
+      ParamEncoding.url(baseUri, "transfer", "externals", externalIdPathParam, "deposit-switches")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[ExternalDepositSwitchesSummary])
+      .response(asJsonBody[ExternalDepositSwitchesSummary])
 
   /**
    * Retrieve summary of bill pay switches performed by given customer ID. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -121,13 +124,13 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
   def getAllPaySwitches(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaySwitchesSummary]] =
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "bill-pay-switches")
+      ParamEncoding.url(baseUri, "transfer", "customers", customerIdPathParam, "bill-pay-switches")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PaySwitchesSummary])
+      .response(asJsonBody[PaySwitchesSummary])
 
   /**
    * Retrieve bill pay switch details by switch ID. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -149,13 +152,13 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val switchIdPathParam = ParamEncoding.path("switch_id", switchId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "bill-pay-switches", switchIdPathParam)
+      ParamEncoding.url(baseUri, "transfer", "customers", customerIdPathParam, "bill-pay-switches", switchIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[PaySwitchDetails])
+      .response(asJsonBody[PaySwitchDetails])
 
   /**
    * Retrieve deposit switch details by switch ID. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -177,12 +180,12 @@ case class TransferApi[Auth <: finicity.Authorization] private (baseUrl: String,
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val switchIdPathParam = ParamEncoding.path("switch_id", switchId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "transfer", "customers", customerIdPathParam, "deposit-switches", switchIdPathParam)
+      ParamEncoding.url(baseUri, "transfer", "customers", customerIdPathParam, "deposit-switches", switchIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJson[DepositSwitchDetails])
+      .response(asJsonBody[DepositSwitchDetails])
 
 end TransferApi

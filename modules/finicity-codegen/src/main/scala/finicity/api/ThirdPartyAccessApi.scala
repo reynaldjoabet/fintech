@@ -36,6 +36,9 @@ object ThirdPartyAccessApi:
     ThirdPartyAccessApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): ThirdPartyAccessApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -65,15 +68,15 @@ case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl:
    */
   def generateThirdPartyAccessKey(thirdPartyAccessKeyData: ThirdPartyAccessKeyData)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ThirdPartyAccessKeyReceiptData]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "partners", "accessKey")
+      ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "accessKey")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(thirdPartyAccessKeyData))
-      .response(asJson[ThirdPartyAccessKeyReceiptData])
+      .body(jsonBody(thirdPartyAccessKeyData))
+      .response(asJsonBody[ThirdPartyAccessKeyReceiptData])
 
   /**
    * Revoke access of third party partners
@@ -93,7 +96,7 @@ case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl:
   def revokeThirdPartyAccessKey(consentReceiptId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consentReceiptId", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "partners", "accessKey", consentReceiptIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "accessKey", consentReceiptIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -120,14 +123,14 @@ case class ThirdPartyAccessApi[Auth <: finicity.Authorization] private (baseUrl:
   def updateThirdPartyAccessKey(consentReceiptId: String, thirdPartyAccessKeyData: ThirdPartyAccessKeyData)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ThirdPartyAccessKeyReceiptData]] =
     val consentReceiptIdPathParam = ParamEncoding.path("consentReceiptId", consentReceiptId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "aggregation", "v1", "partners", "accessKey", consentReceiptIdPathParam)
+      ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "accessKey", consentReceiptIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(thirdPartyAccessKeyData))
-      .response(asJson[ThirdPartyAccessKeyReceiptData])
+      .body(jsonBody(thirdPartyAccessKeyData))
+      .response(asJsonBody[ThirdPartyAccessKeyReceiptData])
 
 end ThirdPartyAccessApi

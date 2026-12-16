@@ -37,6 +37,9 @@ object BalanceAnalyticsApi:
     BalanceAnalyticsApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class BalanceAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): BalanceAnalyticsApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -72,7 +75,7 @@ case class BalanceAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl:
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "reports", "balance-analytics", "userTypes", userTypePathParam)
+      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "reports", "balance-analytics", "userTypes", userTypePathParam)
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -80,7 +83,7 @@ case class BalanceAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl:
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(analyticsReportConstraints))
-      .response(asJson[AnalyticsReportAck])
+      .body(jsonBody(analyticsReportConstraints))
+      .response(asJsonBody[AnalyticsReportAck])
 
 end BalanceAnalyticsApi

@@ -39,6 +39,9 @@ object InstantOnboardingApi:
     InstantOnboardingApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class InstantOnboardingApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): InstantOnboardingApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -67,15 +70,15 @@ case class InstantOnboardingApi[Auth <: finicity.Authorization] private (baseUrl
    */
   def generateInstantOnboardingConnectUrl(connectGenerateInstantOnboarding: ConnectGenerateInstantOnboarding)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GlobalHostLink]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "connect", "generate", "instant-onboarding")
+      ParamEncoding.url(baseUri, "connect", "generate", "instant-onboarding")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(connectGenerateInstantOnboarding))
-      .response(asJson[GlobalHostLink])
+      .body(jsonBody(connectGenerateInstantOnboarding))
+      .response(asJsonBody[GlobalHostLink])
 
   /**
    * Retrieves user details from the downstream CAPI service.
@@ -93,14 +96,14 @@ case class InstantOnboardingApi[Auth <: finicity.Authorization] private (baseUrl
    */
   def getUserDetails(getUserDetailsRequest: GetUserDetailsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetUserDetails200Response]] =
     val requestURL =
-      ParamEncoding.url(baseUrl, "users", "details")
+      ParamEncoding.url(baseUri, "users", "details")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(getUserDetailsRequest))
-      .response(asJson[GetUserDetails200Response])
+      .body(jsonBody(getUserDetailsRequest))
+      .response(asJsonBody[GetUserDetails200Response])
 
 end InstantOnboardingApi

@@ -41,6 +41,9 @@ object VerifyAssetsApi:
     VerifyAssetsApi(baseUrl, finicity.Authorization.BearerToken(token))
 
 case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
+  // parsed once, not for every request: parsing costs more than building the rest of most requests
+  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+
   def withBasicAuth(username: String, password: String): VerifyAssetsApi[finicity.Authorization.BasicAuth] =
     copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
@@ -74,7 +77,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def generatePrequalificationCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "preQualVoa")
+      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "preQualVoa")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -82,8 +85,8 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(prequalificationReportConstraints))
-      .response(asJson[PrequalificationReportAck])
+      .body(jsonBody(prequalificationReportConstraints))
+      .response(asJsonBody[PrequalificationReportAck])
 
   /**
    * Retrieve all checking, savings, money market, and investment accounts for a customer. The account, owner information, and the number of insufficient funds (NSFs) for checking accounts are also provided.  If no account type of checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -106,7 +109,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def generatePrequalificationNonCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "assetSummary")
+      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "assetSummary")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -114,8 +117,8 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(prequalificationReportConstraints))
-      .response(asJson[PrequalificationReportAck])
+      .body(jsonBody(prequalificationReportConstraints))
+      .response(asJsonBody[PrequalificationReportAck])
 
   /**
    * Generate a Verification of Assets (VOA) report for all checking, savings, money market, and investment accounts for the given customer. This service retrieves up to twelve months of transaction history for each account and uses this information to generate the VOA report.  This is a premium service. The billing rate is the variable rate for Verification of Assets under the current subscription plan. The billable event is the successful generation of a VOA report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  If no account of type checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -138,7 +141,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def generateVOAReport(customerId: String, vOAReportConstraints: VOAReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voa")
+      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voa")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -146,8 +149,8 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(vOAReportConstraints))
-      .response(asJson[VOAReportAck])
+      .body(jsonBody(vOAReportConstraints))
+      .response(asJsonBody[VOAReportAck])
 
   /**
    * Generate a Verification of Assets with Income (VOAI) report for all checking, savings, money market, and investment accounts for the given customer.  This service retrieves up to 24 months of transaction history for each account and uses this information to generate the VOAI report. By default, the history is set to 61 days, however, you can change the transaction history by setting the `fromDate` parameter. The report also includes up to 24 months of income credit transactions (ordered by account and confidence level) regardless of `fromDate` for income verification.  With `incomeFromDate`, user can alter the income data to be displayed in the Report.  This is a premium service. The billable event is the successful generation of a VOAI report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  If no account of type checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -170,7 +173,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
   def generateVOAWithIncomeReport(customerId: String, vOAWithIncomeReportConstraints: VOAWithIncomeReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAWithIncomeReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voaHistory")
+      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voaHistory")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -178,7 +181,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(asJson(vOAWithIncomeReportConstraints))
-      .response(asJson[VOAWithIncomeReportAck])
+      .body(jsonBody(vOAWithIncomeReportConstraints))
+      .response(asJsonBody[VOAWithIncomeReportAck])
 
 end VerifyAssetsApi
