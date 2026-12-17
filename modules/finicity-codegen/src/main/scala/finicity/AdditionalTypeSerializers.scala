@@ -134,12 +134,13 @@ object PrimitiveUnionCodec:
       // a reader has one mark: an only candidate needs none, and may set one for a union inside it
       (if candidates.length == 1 then candidates(0).read(in) else firstThatReads(0, None)).asInstanceOf[T]
 
-    def encodeValue(x: T, out: JsonWriter): Unit = (x: Any) match
-      case null => out.writeNull()
-      case value =>
-        members.find(_.accepts(value)) match
-          case Some(member) => member.write(value, out)
-          case None         => out.encodeError(s"$value is not one of $expected")
+    // eq, not a null pattern: T is any type, and strictEquality compares null only with references
+    def encodeValue(x: T, out: JsonWriter): Unit =
+      if x.asInstanceOf[AnyRef] eq null then out.writeNull()
+      else
+        members.find(_.accepts(x)) match
+          case Some(member) => member.write(x, out)
+          case None         => out.encodeError(s"$x is not one of $expected")
 
 /** The codec of a union with objects, arrays or maps, such as `Cat | Dog` or `String | Seq[String]`.
   * A value that is not a JSON object is read by `values`, as a union of primitives is, where an
@@ -210,7 +211,7 @@ object ObjectUnionCodec:
         val keys    = collection.mutable.HashSet.empty[String]
         var member  = Option.empty[ObjectMember]
         var unknown = Option.empty[String]
-        in.nextToken()
+        in.nextToken(): Unit // the '{'
         if !in.isNextToken('}') then
           in.rollbackToken()
           var more = true
@@ -263,17 +264,17 @@ object ObjectUnionCodec:
 
       private def read(member: ObjectMember, in: JsonReader): Any = member.codec.decodeValue(in, member.codec.nullValue)
 
-      def encodeValue(x: T, out: JsonWriter): Unit = (x: Any) match
-        case null  => out.writeNull()
-        case value =>
-          objects.find(_.accepts(value)) match
+      def encodeValue(x: T, out: JsonWriter): Unit =
+        if x.asInstanceOf[AnyRef] eq null then out.writeNull()
+        else
+          objects.find(_.accepts(x)) match
             case Some(member) =>
               member.undeclaredTag match
-                case None => member.codec.encodeValue(value, out)
+                case None => member.codec.encodeValue(x, out)
                 case Some((property, tag)) =>
-                  val json = writeToArrayReentrant(value)(using member.codec)
+                  val json = writeToArrayReentrant(x)(using member.codec)
                   val tagJson = s"{\"${escaped(property)}\":\"${escaped(tag)}\"" + (if json.length == 2 then "" else ",")
                   out.writeRawVal(tagJson.getBytes(java.nio.charset.StandardCharsets.UTF_8) ++ json.drop(1))
-            case None => valuesCodec.encodeValue(value, out)
+            case None => valuesCodec.encodeValue(x, out)
 
   private def escaped(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"")

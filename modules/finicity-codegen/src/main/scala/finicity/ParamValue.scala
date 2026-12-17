@@ -16,7 +16,7 @@ import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 import sttp.model.Uri.QuerySegment
 
 /** A parameter value after encoding, before a style lays it out on the wire. */
-enum ParamValue:
+enum ParamValue derives CanEqual:
   case Absent
   case Scalar(value: String)
   case Items(values: Seq[String])
@@ -115,14 +115,14 @@ object ParamSerializer:
       digits(b, t.getDayOfMonth, 2).append('T')
       digits(b, t.getHour, 2).append(':')
       digits(b, t.getMinute, 2).append(':')
-      digits(b, t.getSecond, 2)
+      digits(b, t.getSecond, 2): Unit
       var fraction = t.getNano
       if fraction != 0 then
         var width = 9
         while fraction % 10 == 0 do
           fraction /= 10
           width -= 1
-        digits(b.append('.'), fraction, width)
+        digits(b.append('.'), fraction, width): Unit
       b.append(t.getOffset.getId).toString
 
   /** `value`, zero-padded to `width` digits. */
@@ -160,7 +160,7 @@ object ParamSerializer:
     while it.hasNext do
       val (k, s) = it.next()
       b.append(k).append(if explode then keyValueSep else ",").append(s)
-      if it.hasNext then b.append(if explode then pairSep else ",")
+      if it.hasNext then b.append(if explode then pairSep else ","): Unit
     b.toString
 
   /** The items joined by `separator`, each passed through `encode`. */
@@ -169,7 +169,7 @@ object ParamSerializer:
     val it = xs.iterator
     while it.hasNext do
       b.append(encode(it.next()))
-      if it.hasNext then b.append(separator)
+      if it.hasNext then b.append(separator): Unit
     b.toString
 
   /** One query or form entry: a single value, or items joined by a delimiter. Kept apart so
@@ -397,7 +397,7 @@ object ParamSerializer:
     val b = new java.lang.StringBuilder
     fields.foreach(_.foreach {
       case QuerySegment.KeyValue(name, value, _, _) =>
-        if b.length > 0 then b.append('&')
+        if b.length > 0 then b.append('&'): Unit
         b.append(name).append('=').append(value)
       case _ => ()
     })

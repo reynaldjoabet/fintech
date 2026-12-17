@@ -11,11 +11,11 @@
  */
 package finicity
 
-enum Authorization:
+enum Authorization derives CanEqual:
   case NoAuthorization
   case ApiKey(apiKey: String)
 
-enum ApiKeyLocation:
+enum ApiKeyLocation derives CanEqual:
   case HEADER
   case COOKIE
   case QUERY
@@ -25,7 +25,7 @@ enum ApiKeyLocation:
   * the name the spec gives it. Which styles a location allows is checked when the client is
   * compiled, and again by ParamSerializer for a call written by hand.
   */
-enum ParamStyle(val specName: String):
+enum ParamStyle(val specName: String) derives CanEqual:
   case MATRIX         extends ParamStyle("matrix")
   case LABEL          extends ParamStyle("label")
   case FORM           extends ParamStyle("form")
@@ -112,7 +112,7 @@ object Helpers:
       def text     = new String(bytes, charset)
       val isOption = summon[sttp.client4.IsOption[T]].isOption
       if !meta.isSuccess then Left(UnexpectedStatusCode(text, meta))
-      else if unknown != null && !(isOption && bytes.isEmpty) then Left(DeserializationException(text, unknown.nn, meta))
+      else if (unknown ne null) && !(isOption && bytes.isEmpty) then Left(DeserializationException(text, unknown.nn, meta))
       else
         try
           if utf8 then Right(if isOption && isBlank(bytes) then readFromString[T]("null") else readFromArray[T](bytes))
