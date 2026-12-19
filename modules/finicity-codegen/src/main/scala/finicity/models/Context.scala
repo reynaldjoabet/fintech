@@ -23,11 +23,10 @@ enum Context:
   case `SMS`
   case `WEB`
   case `MOBILE`
-  case `unknown_default_open_api`
 
 object Context:
   given contextCodec: JsonValueCodec[Context] =
-    new StringEnumCodec[Context](Context.values, withUnknownCase = true):
+    new StringEnumCodec[Context](Context.values):
       def encodeValue(x: Context, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end Context
 

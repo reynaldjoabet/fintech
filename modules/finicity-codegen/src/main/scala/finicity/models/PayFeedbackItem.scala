@@ -54,19 +54,17 @@ object PayFeedbackItem:
   enum Product:
     case `PSI`
     case `ACH`
-    case `unknown_default_open_api`
 
   object Product:
     given productCodec: JsonValueCodec[Product] =
-      new StringEnumCodec[Product](Product.values, withUnknownCase = true):
+      new StringEnumCodec[Product](Product.values):
         def encodeValue(x: Product, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
   enum Settled:
     case `Y`
     case `N`
-    case `unknown_default_open_api`
 
   object Settled:
     given settledCodec: JsonValueCodec[Settled] =
-      new StringEnumCodec[Settled](Settled.values, withUnknownCase = true):
+      new StringEnumCodec[Settled](Settled.values):
         def encodeValue(x: Settled, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end PayFeedbackItem

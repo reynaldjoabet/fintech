@@ -17,7 +17,6 @@
   "sortModelPropertiesByRequiredFlag": "true",
   "allowUnicodeIdentifiers": "false",
   "prependFormOrBodyParameters": "false",
-  "enumUnknownDefaultCase": "true",
   "disallowAdditionalPropertiesIfNotPresent": "false",
   "separateErrorChannel": "true",
   "sttpClientVersion": "4.0.25",

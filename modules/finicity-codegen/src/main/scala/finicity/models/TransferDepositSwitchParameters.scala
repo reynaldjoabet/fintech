@@ -45,10 +45,9 @@ object TransferDepositSwitchParameters:
   enum Language:
     case `en`
     case `es`
-    case `unknown_default_open_api`
 
   object Language:
     given languageCodec: JsonValueCodec[Language] =
-      new StringEnumCodec[Language](Language.values, withUnknownCase = true):
+      new StringEnumCodec[Language](Language.values):
         def encodeValue(x: Language, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
 end TransferDepositSwitchParameters
