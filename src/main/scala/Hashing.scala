@@ -1,12 +1,12 @@
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.security.SecureRandom
 
 import cats.effect.{Resource, Sync}
-import cats.implicits.*
 
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.params.Argon2Parameters
-import org.bouncycastle.util.encoders.Hex
+import org.bouncycastle.util.encoders.{DecoderException, Hex}
 
 trait Hashing[F[_]] {
 
@@ -15,86 +15,66 @@ trait Hashing[F[_]] {
 
 }
 
-final class LiveHashing[F[_]: Sync] private extends Hashing[F] {
+final class LiveHashing[F[_]: Sync] private (random: SecureRandom) extends Hashing[F] {
 
-  private val MEMORY      = 15 * 1024 // 15 MiB
-  private val ITERATIONS  = 2         // 2 iterations
-  private val PARALLELISM = 1         // 1 thread
-  private val HASH_LENGTH = 64        // 64 bytes for a strong hash
+  import LiveHashing.*
 
-  override def hash(value: String): F[String] = Sync[F].delay {
-    // Generate a random salt for each password
-    val random: SecureRandom = SecureRandom()
-    val salt                 = new Array[Byte](16) // 16 bytes is a good salt size
+  // Argon2 takes tens of milliseconds of CPU by design: on the blocking pool,
+  // so it can't stall the compute threads.
+  override def hash(value: String): F[String] = Sync[F].blocking {
+    val salt = new Array[Byte](SaltLength)
     random.nextBytes(salt)
+    // TODO: store the parameters with the hash (the PHC string format), so
+    // they can be raised later without breaking existing hashes.
+    Hex.toHexString(salt) + ":" + Hex.toHexString(argon2(value, salt))
+  }
 
-    // Build the Argon2 parameters
-    val params: Argon2Parameters = Argon2Parameters
+  /** False for a wrong value, and for a stored hash that isn't one of ours. */
+  override def verify(value: String, hashed: String): F[Boolean] = Sync[F].blocking {
+    hashed.split(':') match {
+      case Array(saltHex, hashHex) =>
+        try {
+          val salt       = Hex.decode(saltHex)
+          val storedHash = Hex.decode(hashHex)
+          // Constant time: sameElements stops at the first differing byte,
+          // which tells an attacker how much of a guess was right.
+          salt.length == SaltLength && storedHash.length == HashLength &&
+          MessageDigest.isEqual(argon2(value, salt), storedHash)
+        } catch {
+          case _: DecoderException => false
+        }
+      case _ => false
+    }
+  }
+
+  private def argon2(value: String, salt: Array[Byte]): Array[Byte] = {
+    val params = Argon2Parameters
       .Builder(Argon2Parameters.ARGON2_id)
       .withVersion(Argon2Parameters.ARGON2_VERSION_13)
       .withSalt(salt)
-      .withMemoryAsKB(MEMORY)
-      .withIterations(ITERATIONS)
-      .withParallelism(PARALLELISM)
+      .withMemoryAsKB(MemoryKiB)
+      .withIterations(Iterations)
+      .withParallelism(Parallelism)
       .build()
-
-    // Create the generator and initialize it
-    val generator: Argon2BytesGenerator = Argon2BytesGenerator()
+    val generator = Argon2BytesGenerator()
     generator.init(params)
-
-    // Generate the hash
-    val hash = new Array[Byte](HASH_LENGTH)
-    generator.generateBytes(
-      value.getBytes(StandardCharsets.UTF_8),
-      hash,
-      0,
-      hash.length
-    )
-
-    // TODO: Best practice argon2id
-    // Return the salt and hash, typically encoded in Hex or Base64
-    Hex.toHexString(salt) + ":" + Hex.toHexString(hash)
+    val out = new Array[Byte](HashLength)
+    generator.generateBytes(value.getBytes(StandardCharsets.UTF_8), out, 0, out.length): Unit
+    out
   }
-
-  override def verify(value: String, hashed: String): F[Boolean] =
-    Sync[F].delay {
-      // Split the stored string into its components: salt and hash
-      val parts      = hashed.split(":")
-      val salt       = Hex.decode(parts(0))
-      val storedHash = Hex.decode(parts(1))
-
-      // Build the Argon2 parameters using the stored salt
-      val params: Argon2Parameters = Argon2Parameters
-        .Builder(Argon2Parameters.ARGON2_id)
-        .withVersion(Argon2Parameters.ARGON2_VERSION_13)
-        .withSalt(salt)
-        .withMemoryAsKB(MEMORY)
-        .withIterations(ITERATIONS)
-        .withParallelism(PARALLELISM)
-        .build()
-
-      // Create the generator and initialize it
-      val generator: Argon2BytesGenerator = Argon2BytesGenerator()
-      generator.init(params)
-
-      // Generate a new hash from the user-provided password
-      val newHash = new Array[Byte](HASH_LENGTH)
-      generator.generateBytes(
-        value.getBytes(StandardCharsets.UTF_8),
-        newHash,
-        0,
-        newHash.length
-      )
-
-      // Compare the newly generated hash with the stored hash
-      newHash.sameElements(storedHash)
-    }
 
 }
 
 object LiveHashing {
 
-  def apply[F[_]: Sync]: Resource[F, LiveHashing[F]] =
-    Resource.eval(new LiveHashing[F].pure[F])
+  // inline val: compile-time constants, folded into the code that uses them.
+  private inline val MemoryKiB   = 15 * 1024 // 15 MiB
+  private inline val Iterations  = 2
+  private inline val Parallelism = 1
+  private inline val HashLength  = 64
+  private inline val SaltLength  = 16
+
+  def apply[F[_]: Sync]: Resource[F, Hashing[F]] =
+    Resource.eval(Sync[F].delay(new LiveHashing[F](SecureRandom())))
 
 }

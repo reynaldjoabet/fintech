@@ -1,9 +1,8 @@
 package example
 
 import finicity.models.*
-object Hello extends App with Greeting {
 
-  println(greeting)
+object Hello extends Greeting {
 
   val checkingAccount = CustomerAccount(
     id = "123",
@@ -222,6 +221,8 @@ object Hello extends App with Greeting {
   )
 
 }
+
+@main def runHello(): Unit = println(Hello.greeting)
 
 trait Greeting {
   lazy val greeting: String = "hello"
