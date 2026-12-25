@@ -27,19 +27,27 @@ import sttp.model.Method
 
 object PaymentHistoryReportApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PaymentHistoryReportApi[finicity.Authorization.NoAuthorization.type] = PaymentHistoryReportApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): PaymentHistoryReportApi[finicity.Authorization.BasicAuth] =
+    PaymentHistoryReportApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PaymentHistoryReportApi[finicity.Authorization.ApiKey] =
     PaymentHistoryReportApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): PaymentHistoryReportApi[finicity.Authorization.BearerToken] =
+    PaymentHistoryReportApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): PaymentHistoryReportApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PaymentHistoryReportApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PaymentHistoryReportApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): PaymentHistoryReportApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Payment History Report for a given customer. This service retrieves up to two years of transaction history from connected accounts.  Payment History along with payment risk score provides the financial history and risk score based on a customer's financial history.  Before calling this API, a business record must be created for the given customer ID (see Businesses API).  Whether you also need a consumer record depends on the report's purpose, which you set using the `forCraPurpose` field:  - For a CRA (FCRA) purpose, set `forCraPurpose` to `true`. You must also create a consumer record for the customer (see Consumers APIs).  - For a non-CRA (non-FCRA) purpose, set `forCraPurpose` to `false`. A consumer record is not required.  If no account type of checking or savings is found, the service will return HTTP 400 Bad Request.  This is a premium service, billable per every successful API call for non-testing customers. A successful call to this API will generate an analytics report which can be retrieved via Get Report by Customer or Get Report by Consumer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -59,10 +67,10 @@ case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (base
    * @param analyticsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePaymentHistoryReport(customerId: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
+  def generatePaymentHistoryReport(customerId: String, analyticsReportConstraints: AnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AnalyticsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "reports", "payment-history", "userTypes", "business")
+      ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "reports", "payment-history", "userTypes", "business")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -70,7 +78,7 @@ case class PaymentHistoryReportApi[Auth <: finicity.Authorization] private (base
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(analyticsReportConstraints))
-      .response(asJsonBody[AnalyticsReportAck])
+      .body(asJson(analyticsReportConstraints))
+      .response(asJson[AnalyticsReportAck])
 
 end PaymentHistoryReportApi

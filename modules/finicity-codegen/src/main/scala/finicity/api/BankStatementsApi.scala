@@ -29,19 +29,27 @@ import sttp.model.Method
 
 object BankStatementsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): BankStatementsApi[finicity.Authorization.NoAuthorization.type] = BankStatementsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): BankStatementsApi[finicity.Authorization.BasicAuth] =
+    BankStatementsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): BankStatementsApi[finicity.Authorization.ApiKey] =
     BankStatementsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): BankStatementsApi[finicity.Authorization.BearerToken] =
+    BankStatementsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): BankStatementsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): BankStatementsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: BankStatementsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): BankStatementsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Statement Report for the given accounts under the given customer.  This is a premium service. A billable event will be created upon the successful generation of the Statement Report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -61,10 +69,10 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param statementReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateStatementReport(customerId: String, statementReportConstraints: StatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], StatementReportAck]] =
+  def generateStatementReport(customerId: String, statementReportConstraints: StatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], StatementReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "statement")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "statement")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -72,8 +80,8 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(statementReportConstraints))
-      .response(asJsonBody[StatementReportAck])
+      .body(asJson(statementReportConstraints))
+      .response(asJson[StatementReportAck])
 
   /**
    * Retrieve a binary file for the given asset ID.  This is a premium service. The billable event is the successful download of an asset.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -91,11 +99,11 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param assetId The asset ID
    */
-  def getAssetByCustomerID(customerId: String, assetId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], File]] =
+  def getAssetByCustomerID(customerId: String, assetId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], File]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val assetIdPathParam = ParamEncoding.path("assetId", assetId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "assets", assetIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "assets", assetIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -120,18 +128,18 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param accountId The account ID
    * @param index Request details of statements with comma-separated indexes between 1-24. The default value is 1 which will return details of the most recent statement. Increasing the index will return details of older statements, for example, setting the index value to 2 will return data on the second most recent statement.
    */
-  def getCustomerAccountMultipleStatement(customerId: String, accountId: String, index: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountMultipleStatements]] =
+  def getCustomerAccountMultipleStatement(customerId: String, accountId: String, index: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountMultipleStatements]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "statement")
+      ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "statement")
         .addQuerySegments(ParamEncoding.query("index", index, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerAccountMultipleStatements])
+      .response(asJson[CustomerAccountMultipleStatements])
 
   /**
    * Retrieve the customer's bank statements in PDF format. Up to 24 months of history is available depending on the financial institution. Since this is a premium service, charges incur per each successful statement retrieved.  For certified financial institutions, statements are available for the following account types: * Checking * Savings * Money market * CDs * Investments * Mortgage * Credit cards * Loans * Line of credit * Student Loans  Note: setting the timeout to 180 seconds is recommended to allow enough time for a response.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -150,11 +158,11 @@ case class BankStatementsApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param accountId The account ID
    * @param index Request statements from 1-24. By default, 1 is the most recent statement. Increase the index value to count back (by month) and retrieve its most recent statement.
    */
-  def getCustomerAccountStatement(customerId: String, accountId: String, index: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], File]] =
+  def getCustomerAccountStatement(customerId: String, accountId: String, index: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], File]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "statement")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "statement")
         .addQuerySegments(ParamEncoding.query("index", index, ParamStyle.FORM, true))
 
     basicRequest

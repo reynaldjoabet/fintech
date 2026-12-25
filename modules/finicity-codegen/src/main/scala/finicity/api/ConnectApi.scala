@@ -43,19 +43,27 @@ import sttp.model.Method
 
 object ConnectApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ConnectApi[finicity.Authorization.NoAuthorization.type] = ConnectApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): ConnectApi[finicity.Authorization.BasicAuth] =
+    ConnectApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ConnectApi[finicity.Authorization.ApiKey] =
     ConnectApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): ConnectApi[finicity.Authorization.BearerToken] =
+    ConnectApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): ConnectApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ConnectApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ConnectApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): ConnectApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Creates a new experience configuration for indirect partners by duplicating an existing experience through the API, enabling them to manage customer onboarding flows based on the  configuration of the source experience.
@@ -72,18 +80,18 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param experienceId UUID that distinguishes each experience
    * @param indirectPartnerRequest 
    */
-  def createConnectExperience(experienceId: UUID, indirectPartnerRequest: IndirectPartnerRequest)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreateExperience]] =
+  def createConnectExperience(experienceId: UUID, indirectPartnerRequest: IndirectPartnerRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreateExperience]] =
     val experienceIdPathParam = ParamEncoding.path("experience_id", experienceId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "experiences", experienceIdPathParam, "duplicate")
+      ParamEncoding.url(baseUrl, "connect", "experiences", experienceIdPathParam, "duplicate")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(indirectPartnerRequest))
-      .response(asJsonBody[CreateExperience])
+      .body(asJson(indirectPartnerRequest))
+      .response(asJson[CreateExperience])
 
   /**
    * Generate a Data Connect URL link to add within your own applications.  Optional Parameters: * `experience`: Configure different customer experiences per Data Connect session by changing the brand, color, logo, icon, the type of credit decisioning report to generate after the session ends, and more. * `language`: By default, the Data Connect application is in English. You don't need to pass  this parameter unless you want to translate Data Connect into one of our supported languages.    * Spanish (United States)   * French (Canada)   MVS Developers: You can pre-populate the consumer's SSN on the Find employment records page at the beginning of the MVS payroll app. Pass the SSN value for the consumer in the body of the request call.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -99,17 +107,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectParameters 
    */
-  def generateConnectUrl(connectParameters: ConnectParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateConnectUrl(connectParameters: ConnectParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "generate")
+      ParamEncoding.url(baseUrl, "connect", "v2", "generate")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(connectParameters))
-      .response(asJsonBody[ConnectUrl])
+      .body(asJson(connectParameters))
+      .response(asJson[ConnectUrl])
 
   /**
    * Use the Data Connect Fix API when the following conditions occur: * The connection to the user's financial institution is lost * The user's credentials were updated (for any number of reasons) * The user's MFA challenge has expired  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -126,17 +134,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param fixConnectParameters 
    */
-  def generateFixConnectUrl(fixConnectParameters: FixConnectParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateFixConnectUrl(fixConnectParameters: FixConnectParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "generate", "fix")
+      ParamEncoding.url(baseUrl, "connect", "v2", "generate", "fix")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(fixConnectParameters))
-      .response(asJsonBody[ConnectUrl])
+      .body(asJson(fixConnectParameters))
+      .response(asJson[ConnectUrl])
 
   /**
    * Same as Data Connect Full (`POST /connect/v2/generate`) but for joint borrowers.  MVS prompts both the primary and joint borrower to enter each of their financial, payroll, and paystub information in the same Data Connect session.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -152,17 +160,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectJointBorrowerParameters 
    */
-  def generateJointBorrowerConnectUrl(connectJointBorrowerParameters: ConnectJointBorrowerParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateJointBorrowerConnectUrl(connectJointBorrowerParameters: ConnectJointBorrowerParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "generate", "jointBorrower")
+      ParamEncoding.url(baseUrl, "connect", "v2", "generate", "jointBorrower")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(connectJointBorrowerParameters))
-      .response(asJsonBody[ConnectUrl])
+      .body(asJson(connectJointBorrowerParameters))
+      .response(asJson[ConnectUrl])
 
   /**
    * Data Connect Lite is a variation of Data Connect Full (`POST /connect/v2/generate`), which has a limited set of features. * Sign in, user's credentials, and Multi-Factor Authentication (MFA) * No user account management  The Data Connect Web SDK isn't a requirement when using Data Connect lite. However, if you want to use the SDK events, routes, and user events, then you must integrate with the Data Connect Web SDK.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -178,17 +186,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param liteConnectParameters 
    */
-  def generateLiteConnectUrl(liteConnectParameters: LiteConnectParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def generateLiteConnectUrl(liteConnectParameters: LiteConnectParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "generate", "lite")
+      ParamEncoding.url(baseUrl, "connect", "v2", "generate", "lite")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(liteConnectParameters))
-      .response(asJsonBody[ConnectUrl])
+      .body(asJson(liteConnectParameters))
+      .response(asJson[ConnectUrl])
 
   /**
    * Generate a Connect Transfer URL which you can use in your application to allow end users to set up a bill pay switch.
@@ -204,17 +212,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectGenerateTransferBillPaySwitchParameters 
    */
-  def generateTransferBillPaySwitchUrl(connectGenerateTransferBillPaySwitchParameters: ConnectGenerateTransferBillPaySwitchParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferBillPaySwitchLink]] =
+  def generateTransferBillPaySwitchUrl(connectGenerateTransferBillPaySwitchParameters: ConnectGenerateTransferBillPaySwitchParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferBillPaySwitchLink]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "generate", "transfer", "bill-pay-switch")
+      ParamEncoding.url(baseUrl, "connect", "generate", "transfer", "bill-pay-switch")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(connectGenerateTransferBillPaySwitchParameters))
-      .response(asJsonBody[ConnectTransferBillPaySwitchLink])
+      .body(asJson(connectGenerateTransferBillPaySwitchParameters))
+      .response(asJson[ConnectTransferBillPaySwitchLink])
 
   /**
    * Generate a Connect Transfer URL which you can use in your application to allow end users to set up a deposit switch.
@@ -230,17 +238,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param transferDepositSwitchParameters 
    */
-  def generateTransferDepositSwitchUrl(transferDepositSwitchParameters: TransferDepositSwitchParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferDepositSwitchLink]] =
+  def generateTransferDepositSwitchUrl(transferDepositSwitchParameters: TransferDepositSwitchParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectTransferDepositSwitchLink]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "generate", "transfer", "deposit-switch")
+      ParamEncoding.url(baseUrl, "connect", "generate", "transfer", "deposit-switch")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(transferDepositSwitchParameters))
-      .response(asJsonBody[ConnectTransferDepositSwitchLink])
+      .body(asJson(transferDepositSwitchParameters))
+      .response(asJson[ConnectTransferDepositSwitchLink])
 
   /**
    * Retrieve Data Connect experiences by application name. Optionally, filter the experiences by product codes.
@@ -257,9 +265,9 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * @param appName Unique name of the application provided to Mastercard during app registration.
    * @param productCode Filter the results by product code (a unique billing code assigned to each Open Finance product used). Specify either one single product or multiple products separated by commas.
    */
-  def getAllExperience(appName: String, productCode: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Experiences]]] =
+  def getAllExperience(appName: String, productCode: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Experiences]]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "experiences")
+      ParamEncoding.url(baseUrl, "connect", "experiences")
         .addQuerySegments(ParamEncoding.query("productCode", productCode, ParamStyle.FORM, false))
         .addQuerySegments(ParamEncoding.query("appName", appName, ParamStyle.FORM, true))
 
@@ -267,7 +275,7 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Seq[Experiences]])
+      .response(asJson[Seq[Experiences]])
 
   /**
    * Same as Data Connect Full (`POST /connect/v2/generate`) but send a Connect email to a consumer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -283,17 +291,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectEmailParameters 
    */
-  def sendConnectEmail(connectEmailParameters: ConnectEmailParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
+  def sendConnectEmail(connectEmailParameters: ConnectEmailParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "send", "email")
+      ParamEncoding.url(baseUrl, "connect", "v2", "send", "email")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(connectEmailParameters))
-      .response(asJsonBody[ConnectEmailUrl])
+      .body(asJson(connectEmailParameters))
+      .response(asJson[ConnectEmailUrl])
 
   /**
    * Same as Data Connect Joint Borrower (`POST /connect/v2/generate/jointBorrower`) but send a Data Connect email  to at least one of the joint borrower's email addresses.  When the consumer opens the email, MVS prompts both the primary and joint borrower to enter each of their financial, payroll, and paystub information in the same Data Connect session.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -309,17 +317,17 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param connectJointBorrowerEmailParameters 
    */
-  def sendJointBorrowerConnectEmail(connectJointBorrowerEmailParameters: ConnectJointBorrowerEmailParameters)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
+  def sendJointBorrowerConnectEmail(connectJointBorrowerEmailParameters: ConnectJointBorrowerEmailParameters)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectEmailUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "send", "email", "jointBorrower")
+      ParamEncoding.url(baseUrl, "connect", "v2", "send", "email", "jointBorrower")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(connectJointBorrowerEmailParameters))
-      .response(asJsonBody[ConnectEmailUrl])
+      .body(asJson(connectJointBorrowerEmailParameters))
+      .response(asJson[ConnectEmailUrl])
 
   /**
    * The UI re-engages the consumer to enter two microdeposit amounts found in their account and validates them.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -335,16 +343,16 @@ case class ConnectApi[Auth <: finicity.Authorization] private (baseUrl: String, 
    * 
    * @param microEntryVerifyRequestParameter 
    */
-  def verifyMicroEntryMicrodeposit(microEntryVerifyRequestParameter: MicroEntryVerifyRequestParameter)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
+  def verifyMicroEntryMicrodeposit(microEntryVerifyRequestParameter: MicroEntryVerifyRequestParameter)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ConnectUrl]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect", "v2", "generate", "microentry", "verify")
+      ParamEncoding.url(baseUrl, "connect", "v2", "generate", "microentry", "verify")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(microEntryVerifyRequestParameter))
-      .response(asJsonBody[ConnectUrl])
+      .body(asJson(microEntryVerifyRequestParameter))
+      .response(asJson[ConnectUrl])
 
 end ConnectApi

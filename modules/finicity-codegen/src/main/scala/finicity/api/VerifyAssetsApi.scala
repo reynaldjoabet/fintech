@@ -31,19 +31,27 @@ import sttp.model.Method
 
 object VerifyAssetsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): VerifyAssetsApi[finicity.Authorization.NoAuthorization.type] = VerifyAssetsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): VerifyAssetsApi[finicity.Authorization.BasicAuth] =
+    VerifyAssetsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): VerifyAssetsApi[finicity.Authorization.ApiKey] =
     VerifyAssetsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): VerifyAssetsApi[finicity.Authorization.BearerToken] =
+    VerifyAssetsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): VerifyAssetsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): VerifyAssetsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: VerifyAssetsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): VerifyAssetsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Retrieve all checking, savings, money market, and investment accounts for a consumer. The account, owner information, and the number of insufficient funds (NSFs) for checking accounts are also provided.  If no account of type checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -63,10 +71,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param prequalificationReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePrequalificationCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
+  def generatePrequalificationCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "preQualVoa")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "preQualVoa")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -74,8 +82,8 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(prequalificationReportConstraints))
-      .response(asJsonBody[PrequalificationReportAck])
+      .body(asJson(prequalificationReportConstraints))
+      .response(asJson[PrequalificationReportAck])
 
   /**
    * Retrieve all checking, savings, money market, and investment accounts for a customer. The account, owner information, and the number of insufficient funds (NSFs) for checking accounts are also provided.  If no account type of checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -95,10 +103,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param prequalificationReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePrequalificationNonCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
+  def generatePrequalificationNonCRAReport(customerId: String, prequalificationReportConstraints: PrequalificationReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PrequalificationReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "assetSummary")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "assetSummary")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -106,8 +114,8 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(prequalificationReportConstraints))
-      .response(asJsonBody[PrequalificationReportAck])
+      .body(asJson(prequalificationReportConstraints))
+      .response(asJson[PrequalificationReportAck])
 
   /**
    * Generate a Verification of Assets (VOA) report for all checking, savings, money market, and investment accounts for the given customer. This service retrieves up to twelve months of transaction history for each account and uses this information to generate the VOA report.  This is a premium service. The billing rate is the variable rate for Verification of Assets under the current subscription plan. The billable event is the successful generation of a VOA report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  If no account of type checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -127,10 +135,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param vOAReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOAReport(customerId: String, vOAReportConstraints: VOAReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAReportAck]] =
+  def generateVOAReport(customerId: String, vOAReportConstraints: VOAReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voa")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voa")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -138,8 +146,8 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(vOAReportConstraints))
-      .response(asJsonBody[VOAReportAck])
+      .body(asJson(vOAReportConstraints))
+      .response(asJson[VOAReportAck])
 
   /**
    * Generate a Verification of Assets with Income (VOAI) report for all checking, savings, money market, and investment accounts for the given customer.  This service retrieves up to 24 months of transaction history for each account and uses this information to generate the VOAI report. By default, the history is set to 61 days, however, you can change the transaction history by setting the `fromDate` parameter. The report also includes up to 24 months of income credit transactions (ordered by account and confidence level) regardless of `fromDate` for income verification.  With `incomeFromDate`, user can alter the income data to be displayed in the Report.  This is a premium service. The billable event is the successful generation of a VOAI report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  If no account of type checking, savings, money market, or investment is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -159,10 +167,10 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param vOAWithIncomeReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOAWithIncomeReport(customerId: String, vOAWithIncomeReportConstraints: VOAWithIncomeReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAWithIncomeReportAck]] =
+  def generateVOAWithIncomeReport(customerId: String, vOAWithIncomeReportConstraints: VOAWithIncomeReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOAWithIncomeReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voaHistory")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voaHistory")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -170,7 +178,7 @@ case class VerifyAssetsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(vOAWithIncomeReportConstraints))
-      .response(asJsonBody[VOAWithIncomeReportAck])
+      .body(asJson(vOAWithIncomeReportConstraints))
+      .response(asJson[VOAWithIncomeReportAck])
 
 end VerifyAssetsApi

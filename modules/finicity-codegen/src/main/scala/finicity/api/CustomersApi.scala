@@ -31,19 +31,27 @@ import sttp.model.Method
 
 object CustomersApi:
   def apply(baseUrl: String = "https://api.finicity.com"): CustomersApi[finicity.Authorization.NoAuthorization.type] = CustomersApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): CustomersApi[finicity.Authorization.BasicAuth] =
+    CustomersApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): CustomersApi[finicity.Authorization.ApiKey] =
     CustomersApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): CustomersApi[finicity.Authorization.BearerToken] =
+    CustomersApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): CustomersApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): CustomersApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: CustomersApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): CustomersApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Enroll an active customer, which is the actual owner of one or more real-world accounts. This is a billable customer.  Active customers must use the \"FinBank Billable\" profiles for testing purposes.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -60,17 +68,17 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param newCustomer 
    */
-  def addCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
+  def addCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", "active")
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", "active")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(newCustomer))
-      .response(asJsonBody[CreatedCustomer])
+      .body(asJson(newCustomer))
+      .response(asJson[CreatedCustomer])
 
   /**
    * Enroll a testing customer (Test Drive accounts).  For using testing customers with FinBank OAuth, you must register a test application with your systems engineer or account manager. Then, use that testing `applicationId` when creating testing customers.  Testing Customers can access FinBank profiles (except \"FinBank Billable\" profiles), and cannot access live financial institutions.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -87,17 +95,17 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param newCustomer 
    */
-  def addTestingCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
+  def addTestingCustomer(newCustomer: NewCustomer)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CreatedCustomer]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", "testing")
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", "testing")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(newCustomer))
-      .response(asJsonBody[CreatedCustomer])
+      .body(asJson(newCustomer))
+      .response(asJson[CreatedCustomer])
 
   /**
    * Delete access to a customer and all associated accounts. This will delete access to the customer and all their linked accounts. The customer data will no longer be accessible. Any customer data already collected will be retained in accordance with our enterprise data retention policy consistent with legal and business purposes. ⚠️ Use this service carefully! It will not pause for confirmation before performing the operation! _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -114,10 +122,10 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def deleteCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -140,16 +148,16 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def getCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetCustomer200Response]] =
+  def getCustomer(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetCustomer200Response]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[GetCustomer200Response])
+      .response(asJson[GetCustomer200Response])
 
   /**
    * Retrieve a customer along with additional details about the OAuth application.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -166,16 +174,16 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * 
    * @param customerId A customer ID
    */
-  def getCustomerWithAppData(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerWithAppData]] =
+  def getCustomerWithAppData(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerWithAppData]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "application")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "application")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerWithAppData])
+      .response(asJson[CustomerWithAppData])
 
   /**
    * Find all customers enrolled by the current partner, where the search text is found in the customer's username or any combination of `firstName` and `lastName` fields. If no search text is provided, all customers will be returned.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -196,9 +204,9 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * @param start Represents the index of the first record to return within a batch of `limit`.  Example:   - `limit=15&start=1`; records 1–15   - `limit=15&start=16`; records 16–30 
    * @param limit Maximum number of results per page
    */
-  def getCustomers(username: Option[String] = scala.None, `type`: Option[String] = scala.None, search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Customers]] =
+  def getCustomers(username: Option[String] = scala.None, `type`: Option[String] = scala.None, search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Customers]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers")
         .addQuerySegments(ParamEncoding.query("username", username, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("type", `type`, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
@@ -209,7 +217,7 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Customers])
+      .response(asJson[Customers])
 
   /**
    * Modify an enrolled customer by ID.  You must specify either `firstName`, `lastName`, or both in the request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -228,17 +236,17 @@ case class CustomersApi[Auth <: finicity.Authorization] private (baseUrl: String
    * @param customerId A customer ID
    * @param customerUpdate 
    */
-  def modifyCustomer(customerId: String, customerUpdate: CustomerUpdate)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def modifyCustomer(customerId: String, customerUpdate: CustomerUpdate)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(customerUpdate))
+      .body(asJson(customerUpdate))
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
 end CustomersApi

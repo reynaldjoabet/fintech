@@ -37,19 +37,27 @@ import sttp.model.Method
 
 object VerifyIncomeAndEmploymentApi:
   def apply(baseUrl: String = "https://api.finicity.com"): VerifyIncomeAndEmploymentApi[finicity.Authorization.NoAuthorization.type] = VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BasicAuth] =
+    VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.ApiKey] =
     VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BearerToken] =
+    VerifyIncomeAndEmploymentApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: VerifyIncomeAndEmploymentApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): VerifyIncomeAndEmploymentApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate Pay Statement Extraction Report for the given customer. This service accepts asset IDs of the stored pay statements to generate a Pay Statement Extraction Report.  This is a premium service. The billing rate is the variable rate for Pay Statement Extraction Report under the current subscription plan. The billable event is the successful generation of a Pay Statement Extraction Report.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -69,10 +77,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param payStatementReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePayStatementReport(customerId: String, payStatementReportConstraints: PayStatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayStatementReportAck]] =
+  def generatePayStatementReport(customerId: String, payStatementReportConstraints: PayStatementReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayStatementReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "payStatement")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "payStatement")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -80,8 +88,8 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(payStatementReportConstraints))
-      .response(asJsonBody[PayStatementReportAck])
+      .body(asJson(payStatementReportConstraints))
+      .response(asJson[PayStatementReportAck])
 
   /**
    * Generate or refresh a VOE - Payroll report. Often used as a complementary report to the VOIE-Payroll report to fulfill the pre-close VOE requirements. It retrieves the customer's employment details and employment status through the payroll source without any income information.  This is a premium service. The billable event is the successful generation of a VOE - Payroll report.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -101,10 +109,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param payrollReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
+  def generateVOEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voePayroll")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voePayroll")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -112,8 +120,8 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(payrollReportConstraints))
-      .response(asJsonBody[PayrollReportAck])
+      .body(asJson(payrollReportConstraints))
+      .response(asJson[PayrollReportAck])
 
   /**
    * Premium Service: A billable event when the API response is successful.  MVS-Direct integration developers only.  Used as a complimentary report to the VOA with Income and VOIE - Paystub (with TXVerify) reports and used to fulfill the pre-close VOE requirements.  Retrieve the latest credit transaction information from the borrower's connected bank accounts and groups them into income streams so that you can view their payment history to ensure a direct deport was made within the expected cadence. The report displays transaction descriptions without any dollar amounts so that income re-verification isn't necessary.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -133,10 +141,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOETransactionsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOETransactionsReport(customerId: String, vOETransactionsReportConstraints: VOETransactionsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOETransactionsReportAck]] =
+  def generateVOETransactionsReport(customerId: String, vOETransactionsReportConstraints: VOETransactionsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOETransactionsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voeTransactions")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voeTransactions")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -144,8 +152,8 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(vOETransactionsReportConstraints))
-      .response(asJsonBody[VOETransactionsReportAck])
+      .body(asJson(vOETransactionsReportConstraints))
+      .response(asJson[VOETransactionsReportAck])
 
   /**
    * Generate a VOIE - Paystub report. This service uses the provided paystub(s), which are passed into the request body as asset IDs (generated using the Store Customer Pay Statement API) to generate the VOIE - Paystub report with digitized paystub details.  This is a premium service. The billing rate is the variable rate for VOIE - Paystub under the current subscription plan. The billable event is the successful generation of a VOIE - Paystub Report.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -165,10 +173,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOIEReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOIEPaystubReport(customerId: String, vOIEReportConstraints: VOIEReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubReportAck]] =
+  def generateVOIEPaystubReport(customerId: String, vOIEReportConstraints: VOIEReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voieTxVerify", "withStatement")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voieTxVerify", "withStatement")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -176,8 +184,8 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(vOIEReportConstraints))
-      .response(asJsonBody[VOIEPaystubReportAck])
+      .body(asJson(vOIEReportConstraints))
+      .response(asJson[VOIEPaystubReportAck])
 
   /**
    * Generate a VOIE - Paystub (with TXVerify) report for all checking and savings under the given customer. This service retrieves up to two years of transaction history for the given accounts. It then uses this information as well as the provided paystub(s), which are passed into the request body as asset IDs (generated using the Store Customer Pay Statement API) to generate the VOIE - Paystub (with TXVerify) report.  Note: if you are using this API to refresh the bank transactions, use the same asset ID from the first report. A new paystub is not required unless the paystub is too old for underwriting requirements. Using the same asset ID that was on the original report and the previously extracted details will be used to speed up report generation response time.  This is a premium service. The billing rate is the variable rate for VOIE TXVerify under the current subscription plan. The billable event is the successful generation of a VOIE TXVerify Report.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -197,10 +205,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOIEWithTXVerifyReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOIEPaystubWithTXVerifyReport(customerId: String, vOIEWithTXVerifyReportConstraints: VOIEWithTXVerifyReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubWithTXVerifyReportAck]] =
+  def generateVOIEPaystubWithTXVerifyReport(customerId: String, vOIEWithTXVerifyReportConstraints: VOIEWithTXVerifyReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIEPaystubWithTXVerifyReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voieTxVerify", "withInterview")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voieTxVerify", "withInterview")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -208,8 +216,8 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(vOIEWithTXVerifyReportConstraints))
-      .response(asJsonBody[VOIEPaystubWithTXVerifyReportAck])
+      .body(asJson(vOIEWithTXVerifyReportConstraints))
+      .response(asJson[VOIEPaystubWithTXVerifyReportAck])
 
   /**
    * Generate a Verification of Income (VOI) report for all checking, savings, and money market accounts for the given customer. This service retrieves up to two years of transaction history for each account and uses this information to generate the VOI report.  This is a premium service. The billing rate is the variable rate for Verification of Income under the current subscription plan. The billable event is the successful generation of a VOI report.  If no account of type checking, savings, or money market is found, the service will return HTTP 400 Bad Request.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -229,10 +237,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param vOIReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateVOIReport(customerId: String, vOIReportConstraints: VOIReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIReportAck]] =
+  def generateVOIReport(customerId: String, vOIReportConstraints: VOIReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VOIReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voi")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voi")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -240,8 +248,8 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(vOIReportConstraints))
-      .response(asJsonBody[VOIReportAck])
+      .body(asJson(vOIReportConstraints))
+      .response(asJson[VOIReportAck])
 
   /**
    * Generate or refresh a VOIE - Payroll report. For clients using the product via a consumer permissioning experience via Connect, the original VOIE - Payroll report generates when the consumer completes the Data Connect experience, and this API is only used for future report refreshes without reengaging the consumer.  This is a premium service. The billable event is the successful generation of a VOIE - Payroll report.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -261,10 +269,10 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
    * @param payrollReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def refreshVOIEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
+  def refreshVOIEPayrollReport(customerId: String, payrollReportConstraints: PayrollReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PayrollReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "voiePayroll")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "voiePayroll")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -272,7 +280,7 @@ case class VerifyIncomeAndEmploymentApi[Auth <: finicity.Authorization] private 
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(payrollReportConstraints))
-      .response(asJsonBody[PayrollReportAck])
+      .body(asJson(payrollReportConstraints))
+      .response(asJson[PayrollReportAck])
 
 end VerifyIncomeAndEmploymentApi

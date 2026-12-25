@@ -30,19 +30,27 @@ import sttp.model.Method
 
 object InstitutionsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): InstitutionsApi[finicity.Authorization.NoAuthorization.type] = InstitutionsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): InstitutionsApi[finicity.Authorization.BasicAuth] =
+    InstitutionsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): InstitutionsApi[finicity.Authorization.ApiKey] =
     InstitutionsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): InstitutionsApi[finicity.Authorization.BearerToken] =
+    InstitutionsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): InstitutionsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): InstitutionsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: InstitutionsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): InstitutionsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Search for financial institutions by certified product type. Returns a list of financial institutions, including the institution's certification details. The returned institutions can be filtered based on specified search criteria, provided using the request’s query parameters. If no institutions are found, a 200 response will be returned with an empty institutions array in the response body. This is not a billable endpoint. Response time for this endpoint should be < 500 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -62,9 +70,9 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param `type` The certified product type(s) to filter by. For example, if “type=voa”, only institutions with the certified product type “voa” will be returned (i.e. where “voa=true” for that institution). Multiple types may be specified. For example, “type=voa,voi,ach” will only return institutions certified for “voa”, “voi”, and “ach”. Product types include \"transAgg\", \"ach\", \"stateAgg\", \"voi\", \"voa\", \"aha\", \"availBalance\", and \"accountOwner\".
    * @param supportedCountries A two-letter country code, or a list of comma separated two-letter country codes. This query parameter is used to ensure that all institution search results are supported in the county specified. The default is “*” for all countries.
    */
-  def getCertifiedInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutions]] =
+  def getCertifiedInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutions]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "institution", "v2", "certifiedInstitutions")
+      ParamEncoding.url(baseUrl, "institution", "v2", "certifiedInstitutions")
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
@@ -75,7 +83,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CertifiedInstitutions])
+      .response(asJson[CertifiedInstitutions])
 
   /**
    * Search for financial institutions by certified product type. Returns a list of financial institutions, including the institution's certification details and RSSD identifier. The returned institutions can be filtered based on specified search criteria, provided using the request’s query parameters. If no institutions are found, a 200 response will be returned with an empty institutions array in the response body. This is not a billable endpoint. Response time for this endpoint should be < 500 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -95,9 +103,9 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param `type` The certified product type(s) to filter by. For example, if “type=voa”, only institutions with the certified product type “voa” will be returned (i.e. where “voa=true” for that institution). Multiple types may be specified. For example, “type=voa,voi,ach” will only return institutions certified for “voa”, “voi”, and “ach”. Product types include \"transAgg\", \"ach\", \"stateAgg\", \"voi\", \"voa\", \"aha\", \"availBalance\", and \"accountOwner\".
    * @param supportedCountries A two-letter country code, or a list of comma separated two-letter country codes. This query parameter is used to ensure that all institution search results are supported in the county specified. The default is “*” for all countries.
    */
-  def getCertifiedInstitutionsWithRSSD(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutionsWithRssd]] =
+  def getCertifiedInstitutionsWithRSSD(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CertifiedInstitutionsWithRssd]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "institution", "v2", "certifiedInstitutions", "rssd")
+      ParamEncoding.url(baseUrl, "institution", "v2", "certifiedInstitutions", "rssd")
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
@@ -108,7 +116,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CertifiedInstitutionsWithRssd])
+      .response(asJson[CertifiedInstitutionsWithRssd])
 
   /**
    * Get financial institution details by institution ID. If an institution was not found for the requested institution ID, the response status will be a 404. This is not a billable endpoint. Response time for this endpoint should be < 500 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -125,16 +133,16 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * 
    * @param institutionId The institution ID
    */
-  def getInstitution(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionWrapper]] =
+  def getInstitution(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionWrapper]] =
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "institution", "v2", "institutions", institutionIdPathParam)
+      ParamEncoding.url(baseUrl, "institution", "v2", "institutions", institutionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[InstitutionWrapper])
+      .response(asJson[InstitutionWrapper])
 
   /**
    * Get the branding assets for a single financial institution, given the institution’s ID. Branding assets are stored in S3 as SVGs, and links to the assets are returned on the response payload. If branding does not exist for the requested institution, the response status will be a 404. This is not a billable endpoint. Response time for this endpoint should be < 500 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -151,16 +159,16 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * 
    * @param institutionId The institution ID
    */
-  def getInstitutionBranding(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BrandingWrapper]] =
+  def getInstitutionBranding(institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], BrandingWrapper]] =
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "institution", "v2", "institutions", institutionIdPathParam, "branding")
+      ParamEncoding.url(baseUrl, "institution", "v2", "institutions", institutionIdPathParam, "branding")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[BrandingWrapper])
+      .response(asJson[BrandingWrapper])
 
   /**
    * Search for financial institutions. The returned list of institutions can be filtered based on specified search criteria, provided using the request’s query parameters. If no institutions are found, a 200 response will be returned with an empty institutions array in the response body. This is not a billable endpoint. Response time for this endpoint should be < 500 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -180,9 +188,9 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param `type` The certified product type to filter by. For example, if “type=voa”, only institutions with the certified product type “voa” will be returned (i.e. where “voa=true” for that institution). Product types include \"transAgg\", \"ach\", \"stateAgg\", \"voi\", \"voa\", \"aha\", \"availBalance\", and \"accountOwner\".
    * @param supportedCountries A two-letter country code, or a list of comma separated two-letter country codes. This query parameter is used to ensure that all institution search results are supported in the county specified. The default is “*” for all countries.
    */
-  def getInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Institutions]] =
+  def getInstitutions(search: Option[String] = scala.None, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, `type`: Option[String] = scala.None, supportedCountries: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Institutions]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "institution", "v2", "institutions")
+      ParamEncoding.url(baseUrl, "institution", "v2", "institutions")
         .addQuerySegments(ParamEncoding.query("search", search, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
@@ -193,7 +201,7 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Institutions])
+      .response(asJson[Institutions])
 
   /**
    * Get institution details for a given routing number. The endpoint will return an error if it is unable to find a match for the routing number (404 response), or if the routing number provided is not the correct length (400 response). Please note, this endpoint only returns FIs that are mapped to Mastercard financial institutions. Not every institution can be mapped as not every institution type has a routing number. This is not a billable endpoint. Response time for this endpoint should be < 1000 milliseconds on average. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -210,15 +218,15 @@ case class InstitutionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * 
    * @param routingNumber Institution routing number
    */
-  def getInstitutionsByRoutingNumber(routingNumber: Int)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetInstitutionsByRoutingNumber200Response]] =
+  def getInstitutionsByRoutingNumber(routingNumber: Int)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GetInstitutionsByRoutingNumber200Response]] =
     val routingNumberPathParam = ParamEncoding.path("routing_number", routingNumber, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "institution", "v1", "institutions", "routingNumber", routingNumberPathParam)
+      ParamEncoding.url(baseUrl, "institution", "v1", "institutions", "routingNumber", routingNumberPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[GetInstitutionsByRoutingNumber200Response])
+      .response(asJson[GetInstitutionsByRoutingNumber200Response])
 
 end InstitutionsApi

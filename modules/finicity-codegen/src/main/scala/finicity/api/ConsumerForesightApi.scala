@@ -31,19 +31,27 @@ import sttp.model.Method
 
 object ConsumerForesightApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ConsumerForesightApi[finicity.Authorization.NoAuthorization.type] = ConsumerForesightApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): ConsumerForesightApi[finicity.Authorization.BasicAuth] =
+    ConsumerForesightApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ConsumerForesightApi[finicity.Authorization.ApiKey] =
     ConsumerForesightApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): ConsumerForesightApi[finicity.Authorization.BearerToken] =
+    ConsumerForesightApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): ConsumerForesightApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ConsumerForesightApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ConsumerForesightApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): ConsumerForesightApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a non-CRA Foresight Analytics report for the provided customer. The report includes benchmarking and forecasting insights into the customer's spending habits compared against other Mastercard profiles across various inputted segments.  To use third-party data permissioned via Data Connect, provide a `customerId` value in the request body.  To use first-party data you submitted via Data Enrichment, provide the `externalCustomerId` you supplied when uploading the data.  You can use third-party data, first-party data, or both in the same request.  Supported account types are checking, savings and credit card. A consumer is not required to generate this report.  This is a premium service, billable per every successful API call. A successful call to this API will generate a Foresight Analytics report which is retrieved by calling Get Report by Report ID.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -63,10 +71,10 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param foresightAnalyticsReportFirstThirdPartyConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateForesightAnalyticsFirstThirdPartyNonCraReport(userType: String, foresightAnalyticsReportFirstThirdPartyConstraints: ForesightAnalyticsReportFirstThirdPartyConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsFirstThirdPartyReportAck]] =
+  def generateForesightAnalyticsFirstThirdPartyNonCraReport(userType: String, foresightAnalyticsReportFirstThirdPartyConstraints: ForesightAnalyticsReportFirstThirdPartyConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsFirstThirdPartyReportAck]] =
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "reports", "foresight-analytics", "userTypes", userTypePathParam)
+      ParamEncoding.url(baseUrl, "decisioning", "reports", "foresight-analytics", "userTypes", userTypePathParam)
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -74,8 +82,8 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(foresightAnalyticsReportFirstThirdPartyConstraints))
-      .response(asJsonBody[ForesightAnalyticsFirstThirdPartyReportAck])
+      .body(asJson(foresightAnalyticsReportFirstThirdPartyConstraints))
+      .response(asJson[ForesightAnalyticsFirstThirdPartyReportAck])
 
   /**
    * Generate a foresight analytics non-CRA report for a given customer. The report includes benchmarking and forecasting data for a customer based on inputs of account and transaction data as permitted by the customer, and segments (e.g., postal code) provided by the partner. A consumer is not required to generate this report.  If no account type of checking, credit card, or savings is found, the service will return an HTTP 400 Bad Request.  This is a premium service, billable per every successful API call for non-testing customers. A successful call to this API will generate a foresight analytics report which can be retrieved via Get Report by Customer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -96,11 +104,11 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param foresightAnalyticsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generateForesightAnalyticsNonCraReport(customerId: String, userType: String, foresightAnalyticsReportConstraints: ForesightAnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsReportAck]] =
+  def generateForesightAnalyticsNonCraReport(customerId: String, userType: String, foresightAnalyticsReportConstraints: ForesightAnalyticsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ForesightAnalyticsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "reports", "foresight-analytics", "userTypes", userTypePathParam)
+      ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "reports", "foresight-analytics", "userTypes", userTypePathParam)
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -108,8 +116,8 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(foresightAnalyticsReportConstraints))
-      .response(asJsonBody[ForesightAnalyticsReportAck])
+      .body(asJson(foresightAnalyticsReportConstraints))
+      .response(asJson[ForesightAnalyticsReportAck])
 
   /**
    * Generate a Payment Risk Insights report (PRI). This service retrieves up to 2 years of transaction history from connected accounts to generate a Payment Risk Insights report for a personal or small business customer. To deliver insights into a consumer or small business's financial health and payment risk  Payment Risk Insights generates a single 2 digit score that helps predict the probability that a consumer or small business will experience a future payment risk (missed recurring payment). The Score represents four segments of risk ranging from low to high. The report also includes key financial health attributes (cash flow, balances, spending, patterns etc.), and payment risk attributes (NSF occurrences, withdrawals, and recurring expenses, etc.).  Before calling this API, a consumer or business may need to be created for the given customer ID based on the user type.  This is a premium service. The billable event is the successful generation of a PRI report.  Supported account types are checking and savings.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -130,11 +138,11 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
    * @param paymentRiskInsightsReportConstraints 
    * @param callbackUrl A Report Listener URL to receive notifications. The webhook must respond to the Finicity API with a 2xx HTTP status code.
    */
-  def generatePaymentRiskInsightsReport(customerId: String, userType: String, paymentRiskInsightsReportConstraints: PaymentRiskInsightsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentRiskInsightsReportAck]] =
+  def generatePaymentRiskInsightsReport(customerId: String, userType: String, paymentRiskInsightsReportConstraints: PaymentRiskInsightsReportConstraints, callbackUrl: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentRiskInsightsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val userTypePathParam = ParamEncoding.path("userType", userType, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "reports", "payment-risk-insights", "userTypes", userTypePathParam)
+      ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "reports", "payment-risk-insights", "userTypes", userTypePathParam)
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
 
     basicRequest
@@ -142,7 +150,7 @@ case class ConsumerForesightApi[Auth <: finicity.Authorization] private (baseUrl
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(paymentRiskInsightsReportConstraints))
-      .response(asJsonBody[PaymentRiskInsightsReportAck])
+      .body(asJson(paymentRiskInsightsReportConstraints))
+      .response(asJson[PaymentRiskInsightsReportAck])
 
 end ConsumerForesightApi

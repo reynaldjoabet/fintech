@@ -26,19 +26,27 @@ import sttp.model.Method
 
 object PayStatementsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PayStatementsApi[finicity.Authorization.NoAuthorization.type] = PayStatementsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): PayStatementsApi[finicity.Authorization.BasicAuth] =
+    PayStatementsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PayStatementsApi[finicity.Authorization.ApiKey] =
     PayStatementsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): PayStatementsApi[finicity.Authorization.BearerToken] =
+    PayStatementsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class PayStatementsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): PayStatementsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PayStatementsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PayStatementsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): PayStatementsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Upload pay statements for a customer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -56,17 +64,17 @@ case class PayStatementsApi[Auth <: finicity.Authorization] private (baseUrl: St
    * @param customerId A customer ID
    * @param payStatement 
    */
-  def storeCustomerPayStatement(customerId: String, payStatement: PayStatement)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Asset]] =
+  def storeCustomerPayStatement(customerId: String, payStatement: PayStatement)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Asset]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "payStatements")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "payStatements")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(payStatement))
-      .response(asJsonBody[Asset])
+      .body(asJson(payStatement))
+      .response(asJson[Asset])
 
 end PayStatementsApi

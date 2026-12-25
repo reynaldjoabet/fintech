@@ -30,19 +30,27 @@ import sttp.model.Method
 
 object AppRegistrationApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AppRegistrationApi[finicity.Authorization.NoAuthorization.type] = AppRegistrationApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): AppRegistrationApi[finicity.Authorization.BasicAuth] =
+    AppRegistrationApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AppRegistrationApi[finicity.Authorization.ApiKey] =
     AppRegistrationApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): AppRegistrationApi[finicity.Authorization.BearerToken] =
+    AppRegistrationApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): AppRegistrationApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AppRegistrationApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AppRegistrationApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): AppRegistrationApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This endpoint will not be supported after May 2026.  You must update your code to use one of the following alternatives. *  To check the status of your app registrations on Mastercard's    Open Finance platform, use:     [GET /applications](#getApplications)   * To check the status of your application with a particular   Financial Institution, use:    [GET /applications/{application_id}/institutions](#getRegisteredInstitutions)  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -66,9 +74,9 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param page Index of the page of results to return
    * @param pageSize Maximum number of results per page
    */
-  def getAppRegistrationStatus(preAppId: Option[String] = scala.None, applicationId: Option[String] = scala.None, status: Option[String] = scala.None, appName: Option[String] = scala.None, submittedDate: Option[Long] = scala.None, modifiedDate: Option[Long] = scala.None, page: Option[Int] = scala.None, pageSize: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AppStatuses]] =
+  def getAppRegistrationStatus(preAppId: Option[String] = scala.None, applicationId: Option[String] = scala.None, status: Option[String] = scala.None, appName: Option[String] = scala.None, submittedDate: Option[Long] = scala.None, modifiedDate: Option[Long] = scala.None, page: Option[Int] = scala.None, pageSize: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AppStatuses]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "partners", "applications")
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "partners", "applications")
         .addQuerySegments(ParamEncoding.query("preAppId", preAppId, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("applicationId", applicationId, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("status", status, ParamStyle.FORM, true))
@@ -82,7 +90,7 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[AppStatuses])
+      .response(asJson[AppStatuses])
 
   /**
    * This endpoint returns the status of the submitted application and provides additional details.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -103,9 +111,9 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param name The application name provided by the partner.
    * @param status The application registration status with Mastercard. ('A'=Approved, 'P'=Pending, 'D'=Deleted, 'R'=Rejected, 'S'=Skipped)
    */
-  def getApplications(start: Option[Int] = scala.None, limit: Option[Int] = scala.None, preAppId: Option[Int] = scala.None, applicationId: Option[String] = scala.None, name: Option[String] = scala.None, status: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ApplicationResponse]] =
+  def getApplications(start: Option[Int] = scala.None, limit: Option[Int] = scala.None, preAppId: Option[Int] = scala.None, applicationId: Option[String] = scala.None, name: Option[String] = scala.None, status: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ApplicationResponse]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "applications")
+      ParamEncoding.url(baseUrl, "applications")
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("pre_app_id", preAppId, ParamStyle.FORM, true))
@@ -117,7 +125,7 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[ApplicationResponse])
+      .response(asJson[ApplicationResponse])
 
   /**
    * Query the status of your application registration. If you specify the ID of a financial institution in your query then the status for that institution is returned. If you do not specify an instituion ID then the status for all financial institutions is returned.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -137,10 +145,10 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param limit Maximum number of results per page.
    * @param institutionId The financial institution id at Mastercard.
    */
-  def getRegisteredInstitutions(applicationId: String, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, institutionId: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionResponse]] =
+  def getRegisteredInstitutions(applicationId: String, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, institutionId: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InstitutionResponse]] =
     val applicationIdPathParam = ParamEncoding.path("application_id", applicationId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "applications", applicationIdPathParam, "institutions")
+      ParamEncoding.url(baseUrl, "applications", applicationIdPathParam, "institutions")
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("institution_id", institutionId, ParamStyle.FORM, true))
@@ -149,7 +157,7 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[InstitutionResponse])
+      .response(asJson[InstitutionResponse])
 
   /**
    * The `institutionLoginId` parameter uses Finicity's internal FI mapping to move accounts from the current FI legacy connection to the new OAuth FI connection.  This API returns a list of accounts for the given institution login ID. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -168,18 +176,18 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param institutionLoginId The institution login ID
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
-  def migrateInstitutionLoginAccounts(customerId: String, institutionLoginId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
+  def migrateInstitutionLoginAccounts(customerId: String, institutionLoginId: String, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccounts]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "migration")
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "migration")
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.PUT, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerAccounts])
+      .response(asJson[CustomerAccounts])
 
   /**
    * Update a registered application.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -197,18 +205,18 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param preAppId The application registration tracking ID
    * @param application 
    */
-  def modifyAppRegistration(preAppId: String, application: Application)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RegisteredApplication]] =
+  def modifyAppRegistration(preAppId: String, application: Application)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RegisteredApplication]] =
     val preAppIdPathParam = ParamEncoding.path("preAppId", preAppId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "applications", preAppIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "partners", "applications", preAppIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(application))
-      .response(asJsonBody[RegisteredApplication])
+      .body(asJson(application))
+      .response(asJson[RegisteredApplication])
 
   /**
    * Register a new application to access financial institutions using OAuth connections.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -224,17 +232,17 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * 
    * @param application 
    */
-  def registerApp(application: Application)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RegisteredApplication]] =
+  def registerApp(application: Application)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RegisteredApplication]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "partners", "applications")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "partners", "applications")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(application))
-      .response(asJsonBody[RegisteredApplication])
+      .body(asJson(application))
+      .response(asJson[RegisteredApplication])
 
   /**
    * If you have multiple applications for a single client, and you want to register their applications to access financial institutions using OAuth connections, then use this API to assign applications to an existing customer.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -252,11 +260,11 @@ case class AppRegistrationApi[Auth <: finicity.Authorization] private (baseUrl: 
    * @param customerId A customer ID
    * @param applicationId The application ID
    */
-  def setCustomerAppID(customerId: String, applicationId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def setCustomerAppID(customerId: String, applicationId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val applicationIdPathParam = ParamEncoding.path("applicationId", applicationId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "applications", applicationIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "applications", applicationIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)

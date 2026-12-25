@@ -393,14 +393,9 @@ def codegenModule(pkg: String): Project =
         Dependencies.sttp.jsoniter ++ Dependencies.json.jsoniter ++ Dependencies.json.jsoniterCirce
     )
 
-// The generated client is checked in and compiled as ordinary sources: compiling (or an IDE
-// build import) never regenerates it. Regenerate on purpose with the openapi-generator CLI and
-// modules/finicity-codegen/config.json.
+// Finicity Open Finance client, regenerated from finicity.yaml on every compile by the
+// sbt-openapi-generator version in project/plugins.sbt.
 lazy val `finicity-codegen` = codegenModule("finicity")
-  .settings(
-    Compile / sourceGenerators           := Nil,
-    Compile / unmanagedSourceDirectories := Seq(baseDirectory.value / "src/main/scala")
-  )
 
 lazy val `clickbank-codegen` = codegenModule("clickbank")
   .settings(

@@ -25,19 +25,27 @@ import sttp.model.Method
 
 object PaymentEnablementBundleApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PaymentEnablementBundleApi[finicity.Authorization.NoAuthorization.type] = PaymentEnablementBundleApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): PaymentEnablementBundleApi[finicity.Authorization.BasicAuth] =
+    PaymentEnablementBundleApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PaymentEnablementBundleApi[finicity.Authorization.ApiKey] =
     PaymentEnablementBundleApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): PaymentEnablementBundleApi[finicity.Authorization.BearerToken] =
+    PaymentEnablementBundleApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): PaymentEnablementBundleApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PaymentEnablementBundleApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PaymentEnablementBundleApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): PaymentEnablementBundleApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This bundled API will return any or all of the Payments endpoints in one API call using account ID. This includes, Account Simple details, ACH details, Account Owner, and Account Balance. This requires initial setup to determine which endpoints are included in the API response. For Account Balance, You can define an additional query parameter `balance_cache_interval` to specify the time interval of the last cached balance.  This parameter will be used by the server to determine whether the cached balance is still valid or if it needs to be refreshed.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -58,11 +66,11 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
    * @param balanceCacheInterval `balance_cache_interval` (in minutes) is used at server side to decide whether to return existing cached balance or retrieve from financial institution in real-time. Details explained below: 1. If the cached balance data at server is older than provided `balance_cache_interval` then live balance from financial institution will be retrieved. 2. If the cached balance data is within provided `balance_cache_interval` allowed interval then balance from cache will be returned. 3. If `balance_cache_interval` is not provided, then by default pre defined cache interval will be used to decide whether to return existing cached balance or retrieve from financial institution in real-time.
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
-  def getAccountDetailsByAccountId(customerId: String, accountId: String, include: Option[String] = scala.None, balanceCacheInterval: Option[Int] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentEnablementBundle]] =
+  def getAccountDetailsByAccountId(customerId: String, accountId: String, include: Option[String] = scala.None, balanceCacheInterval: Option[Int] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentEnablementBundle]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "accounts", accountIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "accounts", accountIdPathParam)
         .addQuerySegments(ParamEncoding.query("include", include, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
@@ -71,7 +79,7 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[PaymentEnablementBundle])
+      .response(asJson[PaymentEnablementBundle])
 
   /**
    * This bundled API returns any or all of the Payments endpoints in one API call using institution login ID. This includes, Account Simple details, ACH details, Account Owner, and Account Balance. This requires initial setup to determine which endpoints are included in the API response. For Account Balance, You can define an additional query parameter `balance_cache_interval` to specify the time interval of the last cached balance.  This parameter is used by the server to determine whether the cached balance is still valid or if it needs to be refreshed.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -92,11 +100,11 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
    * @param balanceCacheInterval `balance_cache_interval` (in minutes) is used at server side to decide whether to return existing cached balance or retrieve from financial institution in real-time. Details explained below: 1. If the cached balance data at server is older than provided `balance_cache_interval` then live balance from financial institution will be retrieved. 2. If the cached balance data is within provided `balance_cache_interval` allowed interval then balance from cache will be returned. 3. If `balance_cache_interval` is not provided, then by default pre defined cache interval will be used to decide whether to return existing cached balance or retrieve from financial institution in real-time.
    * @param accountClassification Filter accounts by the classifications specified in `account_classification`. * If the parameter is omitted, all accounts are included. * If comma-separated values are provided, for example   `account_classification=personal,business,unknown`, only accounts   matching those classifications are included.  * If the parameter has no value, for example   `account_classification=`, all accounts are included.
    */
-  def getAccountDetailsByInstitutionLoginId(customerId: String, institutionLoginId: Long, include: Option[String] = scala.None, balanceCacheInterval: Option[Int] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentEnablementBundle]] =
+  def getAccountDetailsByInstitutionLoginId(customerId: String, institutionLoginId: Long, include: Option[String] = scala.None, balanceCacheInterval: Option[Int] = scala.None, accountClassification: Seq[String] = Seq.empty)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentEnablementBundle]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "paysuite", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts")
         .addQuerySegments(ParamEncoding.query("include", include, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("balance_cache_interval", balanceCacheInterval, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("account_classification", accountClassification, ParamStyle.FORM, true))
@@ -105,6 +113,6 @@ case class PaymentEnablementBundleApi[Auth <: finicity.Authorization] private (b
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[PaymentEnablementBundle])
+      .response(asJson[PaymentEnablementBundle])
 
 end PaymentEnablementBundleApi

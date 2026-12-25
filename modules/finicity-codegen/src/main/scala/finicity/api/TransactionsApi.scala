@@ -35,19 +35,27 @@ import sttp.model.Method
 
 object TransactionsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): TransactionsApi[finicity.Authorization.NoAuthorization.type] = TransactionsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): TransactionsApi[finicity.Authorization.BasicAuth] =
+    TransactionsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): TransactionsApi[finicity.Authorization.ApiKey] =
     TransactionsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): TransactionsApi[finicity.Authorization.BearerToken] =
+    TransactionsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): TransactionsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): TransactionsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: TransactionsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): TransactionsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a Transaction Report for the given accounts under the given customer. This service retrieves up to 24 months of transaction history for the given customer. It then uses this information to generate the Transaction Report.  This is a premium service. A billable event will be created upon the successful generation of the Transactions Report.  Before calling this API, a consumer must be created for the given customer ID (see Consumers APIs).  There cannot be more than 24 months between `fromDate` and `toDate`.  Use `findTransaction.includeTransactionIds` (up to 200 IDs) to always include specific transactions in the report. If only some, or none, of the submitted IDs are located, the report is still generated successfully and the `errors` array of the report describes the missing transactions.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -70,10 +78,10 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param toDate Transactions up to and including this date will be incorporated into the report. It should be later than the fromDate.
    * @param includePending If pending transactions must be included
    */
-  def generateTransactionsReport(customerId: String, transactionsReportConstraints: TransactionsReportConstraints, callbackUrl: Option[String] = scala.None, fromDate: Option[Long] = scala.None, toDate: Option[Long] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionsReportAck]] =
+  def generateTransactionsReport(customerId: String, transactionsReportConstraints: TransactionsReportConstraints, callbackUrl: Option[String] = scala.None, fromDate: Option[Long] = scala.None, toDate: Option[Long] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionsReportAck]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "v2", "customers", customerIdPathParam, "transactions")
+      ParamEncoding.url(baseUrl, "decisioning", "v2", "customers", customerIdPathParam, "transactions")
         .addQuerySegments(ParamEncoding.query("callbackUrl", callbackUrl, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("fromDate", fromDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("toDate", toDate, ParamStyle.FORM, true))
@@ -84,8 +92,8 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(transactionsReportConstraints))
-      .response(asJsonBody[TransactionsReportAck])
+      .body(asJson(transactionsReportConstraints))
+      .response(asJson[TransactionsReportAck])
 
   /**
    * Get all transactions available for this customer within the given date range, across all accounts. This service supports paging and sorting by `transactionDate` (or `postedDate` if no transaction date is provided), with a maximum of 1000 transactions per request.  Standard consumer aggregation provides up to 180 days of transactions prior to the date each account was added to the Finicity system. To access older transactions, you must first call the service Load Historic Transactions for Account.  There is no limit for the size of the window between `fromDate` and `toDate`, however, the maximum number of transactions returned on one page is 1000.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -108,10 +116,10 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param sort Date sort order: \"asc\" for ascending, \"desc\" for descending
    * @param includePending If pending transactions must be included
    */
-  def getAllCustomerTransactions(customerId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
+  def getAllCustomerTransactions(customerId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v3", "customers", customerIdPathParam, "transactions")
+      ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "transactions")
         .addQuerySegments(ParamEncoding.query("fromDate", fromDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("toDate", toDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
@@ -123,7 +131,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Transactions])
+      .response(asJson[Transactions])
 
   /**
    * Get all transactions available for this customer account within the given date range. This service supports paging and sorting by `transactionDate` (or `postedDate` if no transaction date is provided), with a maximum of 1000 transactions per request.  Standard consumer aggregation provides up to 180 days of transactions prior to the date each account was added to the Finicity system. There is no limit for the size of the window between `fromDate` and `toDate`, however, the maximum number of transactions returned on one page is 1000.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -147,11 +155,11 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param sort Date sort order: \"asc\" for ascending, \"desc\" for descending
    * @param includePending If pending transactions must be included
    */
-  def getCustomerAccountTransactions(customerId: String, accountId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
+  def getCustomerAccountTransactions(customerId: String, accountId: String, fromDate: Long, toDate: Long, start: Option[Int] = scala.None, limit: Option[Int] = scala.None, sort: Option[String] = scala.None, includePending: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transactions]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v4", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions")
+      ParamEncoding.url(baseUrl, "aggregation", "v4", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions")
         .addQuerySegments(ParamEncoding.query("fromDate", fromDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("toDate", toDate, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("start", start, ParamStyle.FORM, true))
@@ -163,7 +171,7 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Transactions])
+      .response(asJson[Transactions])
 
   /**
    * Get details for the given transaction.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -181,17 +189,17 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param transactionId A transaction ID
    */
-  def getCustomerTransaction(customerId: String, transactionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
+  def getCustomerTransaction(customerId: String, transactionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val transactionIdPathParam = ParamEncoding.path("transactionId", transactionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "customers", customerIdPathParam, "transactions", transactionIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "customers", customerIdPathParam, "transactions", transactionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Transaction])
+      .response(asJson[Transaction])
 
   /**
    * Identify recurring debit and credit transactions within an account or set of accounts  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -209,17 +217,17 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param accountIds 
    */
-  def getRecurringTransactions(customerId: String, accountIds: Option[AccountIds] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RecurringTransactionsDetails]] =
+  def getRecurringTransactions(customerId: String, accountIds: Option[AccountIds] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], RecurringTransactionsDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "customers", customerIdPathParam, "recurring-transactions")
+      ParamEncoding.url(baseUrl, "aggregation", "customers", customerIdPathParam, "recurring-transactions")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .optionalBody(accountIds)((request, body) => request.contentType("application/json").body(jsonBody(body)))
-      .response(asJsonBody[RecurringTransactionsDetails])
+      .optionalBody(accountIds)((request, body) => request.contentType("application/json").body(asJson(body)))
+      .response(asJson[RecurringTransactionsDetails])
 
   /**
    * Retrieve a transaction for the given customer using uniqueTransactionId.
@@ -237,17 +245,17 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param uniqueTransactionId A globally unique transaction identifier in the format \"accountId-transactionId\".
    */
-  def getTransactionByUniqueTransactionId(customerId: String, uniqueTransactionId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
+  def getTransactionByUniqueTransactionId(customerId: String, uniqueTransactionId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Transaction]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val uniqueTransactionIdPathParam = ParamEncoding.path("uniqueTransactionId", uniqueTransactionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "customers", customerIdPathParam, "transactions", uniqueTransactionIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "customers", customerIdPathParam, "transactions", uniqueTransactionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Transaction])
+      .response(asJson[Transaction])
 
   /**
    * Fetch the current status of the transaction refresh request by refreshId. Status can also be received through webhook notification by subscribing to the `data-refresh.transaction.status-changed` event (see [OBWMS](https://developer.mastercard.com/open-finance-us/documentation/webhooks/obwms/#overview-of-obwms) documentation for more details)  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -265,17 +273,17 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param refreshId Unique identifier for the refresh request
    */
-  def getTransactionRefreshStatus(customerId: String, refreshId: UUID)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshStatusDetails]] =
+  def getTransactionRefreshStatus(customerId: String, refreshId: UUID)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshStatusDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val refreshIdPathParam = ParamEncoding.path("refreshId", refreshId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "customers", customerIdPathParam, "transactions", "refreshes", refreshIdPathParam)
+      ParamEncoding.url(baseUrl, "aggregation", "customers", customerIdPathParam, "transactions", "refreshes", refreshIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[TransactionRefreshStatusDetails])
+      .response(asJson[TransactionRefreshStatusDetails])
 
   /**
    * Connect to the account's financial institution and load up to 24 months of historic transactions for the account. Length of history varies by institution.  This is a premium service. The billable event is a call to this service specifying a customer ID that has not been seen before by this service. (If this service is called multiple times with the same customer ID, to load transactions from multiple accounts, only one billable event has occurred.)  The recommended timeout setting for this request is 180 seconds in order to receive a response. However, you can terminate the connection after making the call the operation will still complete. You will have to pull the account records to check for an updated aggregation attempt date to know when the refresh is complete.  The date range sent to the institution is calculated from the account's `createdDate`. This means that calling this service a second time for the same account normally will not add any new transactions for the account. For this reason, a second call to this service for a known account ID will usually return immediately.  In a few specific scenarios, it may be desirable to force a second connection to the institution for a known account ID. Some examples are:  * The institution's policy has changed, making more transactions available * Finicity has now added a longer transaction history support for the institution * The first call encountered an error, and the resulting Aggregation Ticket has now been fixed by the Finicity Support Team  In these cases, the POST request can contain the parameter `force=true` in the request body to force the second connection.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -294,11 +302,11 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def loadHistoricTransactionsForCustomerAccount(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def loadHistoricTransactionsForCustomerAccount(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions", "historic")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "transactions", "historic")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -322,16 +330,16 @@ case class TransactionsApi[Auth <: finicity.Authorization] private (baseUrl: Str
    * @param customerId A customer ID
    * @param initiateNewTransactionRefresh 
    */
-  def refreshTransactions(customerId: String, initiateNewTransactionRefresh: Option[InitiateNewTransactionRefresh] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshInitiated]] =
+  def refreshTransactions(customerId: String, initiateNewTransactionRefresh: Option[InitiateNewTransactionRefresh] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], TransactionRefreshInitiated]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "customers", customerIdPathParam, "transactions", "refreshes")
+      ParamEncoding.url(baseUrl, "aggregation", "customers", customerIdPathParam, "transactions", "refreshes")
 
     basicRequest
       .method(Method.POST, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .optionalBody(initiateNewTransactionRefresh)((request, body) => request.contentType("application/json").body(jsonBody(body)))
-      .response(asJsonBody[TransactionRefreshInitiated])
+      .optionalBody(initiateNewTransactionRefresh)((request, body) => request.contentType("application/json").body(asJson(body)))
+      .response(asJson[TransactionRefreshInitiated])
 
 end TransactionsApi

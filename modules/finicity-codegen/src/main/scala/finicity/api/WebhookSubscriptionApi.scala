@@ -30,19 +30,27 @@ import sttp.model.Method
 
 object WebhookSubscriptionApi:
   def apply(baseUrl: String = "https://api.finicity.com"): WebhookSubscriptionApi[finicity.Authorization.NoAuthorization.type] = WebhookSubscriptionApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): WebhookSubscriptionApi[finicity.Authorization.BasicAuth] =
+    WebhookSubscriptionApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): WebhookSubscriptionApi[finicity.Authorization.ApiKey] =
     WebhookSubscriptionApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): WebhookSubscriptionApi[finicity.Authorization.BearerToken] =
+    WebhookSubscriptionApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): WebhookSubscriptionApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): WebhookSubscriptionApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: WebhookSubscriptionApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): WebhookSubscriptionApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Enables or disables a specific webhook event within a subscription identified by subscription ID and webhook event ID. Update the event's status to either active or inactive.   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -62,11 +70,11 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param eventStatusUpdate Request body to an event active or inactive.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def changeWebhookSubscriptionEventStatus(subscriptionId: String, webhookEventId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
+  def changeWebhookSubscriptionEventStatus(subscriptionId: String, webhookEventId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam, "status")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam, "status")
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -74,8 +82,8 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(eventStatusUpdate))
-      .response(asJsonBody[EventStatusUpdate])
+      .body(asJson(eventStatusUpdate))
+      .response(asJson[EventStatusUpdate])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Enables or disables all webhook subscription event for partner. Update the  status to either active or inactive. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -94,10 +102,10 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param eventStatusUpdate Request body to an event active or inactive.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def changeWebhookSubscriptionStatus(subscriptionId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
+  def changeWebhookSubscriptionStatus(subscriptionId: String, eventStatusUpdate: EventStatusUpdate, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EventStatusUpdate]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "status")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "status")
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -105,8 +113,8 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(eventStatusUpdate))
-      .response(asJsonBody[EventStatusUpdate])
+      .body(asJson(eventStatusUpdate))
+      .response(asJson[EventStatusUpdate])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Creates a new webhook subscription for receiving event notifications. You can specify the URL for receiving notifications and select the events to subscribe to, including any conditions for filtering. Each partner can have multiple subscriptions, and each subscription can cover multiple events. The API supports URL overrides at the event level, ensuring that each subscription is tailored to specific events and their respective requirements.   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -123,9 +131,9 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscription Request body for creating event subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def createWebhookSubscription(subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
+  def createWebhookSubscription(subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks")
 
     basicRequest
       .method(Method.POST, requestURL)
@@ -133,8 +141,8 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(subscription))
-      .response(asJsonBody[SubscriptionDetail])
+      .body(asJson(subscription))
+      .response(asJson[SubscriptionDetail])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Deletes a subscription specified by its ID. Once deleted, the subscription and its associated events will no longer be active or receive notifications   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -151,10 +159,10 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscriptionId A unique UUID identifier of a webhook subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def deleteWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -180,11 +188,11 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param webhookEventId A unique UUID identifier of a webhook event.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def deleteWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam)
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -209,17 +217,17 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscriptionId A unique UUID identifier of a webhook subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def getWebhookSubscriptionById(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
+  def getWebhookSubscriptionById(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[SubscriptionDetail])
+      .response(asJson[SubscriptionDetail])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Allows partners to retrieve a list of all event subscriptions supported by the Open Finance system.  This endpoint provides information about each subscription, including the webhook URL and associated events, enabling partners to understand all available subscription options.   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -235,16 +243,16 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * 
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def listAvailableWebhookSubscriptionEvents(xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ListAvailableWebhookSubscriptionEvents200Response]] =
+  def listAvailableWebhookSubscriptionEvents(xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], ListAvailableWebhookSubscriptionEvents200Response]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", "events")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", "events")
 
     basicRequest
       .method(Method.GET, requestURL)
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[ListAvailableWebhookSubscriptionEvents200Response])
+      .response(asJson[ListAvailableWebhookSubscriptionEvents200Response])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Retrieves a list of all webhook subscriptions. The response includes details of each subscription, such as the subscription ID, URL, events, and their conditions. This API provides an overview of all active and inactive subscriptions.   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -263,9 +271,9 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param offset Index of the page of results to return.
    * @param limit Maximum number of results per page.
    */
-  def listWebhookSubscriptions(xExternalRequestId: Option[String] = scala.None, offset: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Subscriptions]] =
+  def listWebhookSubscriptions(xExternalRequestId: Option[String] = scala.None, offset: Option[Int] = scala.None, limit: Option[Int] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Subscriptions]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks")
         .addQuerySegments(ParamEncoding.query("offset", offset, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("limit", limit, ParamStyle.FORM, true))
 
@@ -274,7 +282,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Subscriptions])
+      .response(asJson[Subscriptions])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Test all the webhook event under the given webhook subscription using subscription_id. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -292,10 +300,10 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscriptionId A unique UUID identifier of a webhook subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def testWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def testWebhookSubscription(subscriptionId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "test-subscriptions")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "test-subscriptions")
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -321,11 +329,11 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param webhookEventId A unique UUID identifier of a webhook event.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def testWebhookSubscriptionBasedOnEventId(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def testWebhookSubscriptionBasedOnEventId(subscriptionId: String, webhookEventId: String, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam, "test-subscriptions")
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam, "test-subscriptions")
 
     basicRequest
       .method(Method.GET, requestURL)
@@ -351,10 +359,10 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param subscription Request body for updating event subscription.
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def updateWebhookSubscription(subscriptionId: String, subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
+  def updateWebhookSubscription(subscriptionId: String, subscription: Subscription, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], SubscriptionDetail]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -362,8 +370,8 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(subscription))
-      .response(asJsonBody[SubscriptionDetail])
+      .body(asJson(subscription))
+      .response(asJson[SubscriptionDetail])
 
   /**
    * _The OBWMS endpoints will be replaced by a new standalone service during 2026. Speak to your Customer Service Manager for details._  Updates a specific webhook event in a subscription. Use subscription Id and webhook Event Id to identify the event and modify its details.   _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -383,11 +391,11 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
    * @param webhookEvent Request body to update Event
    * @param xExternalRequestId A unique identifier for the request.
    */
-  def updateWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, webhookEvent: WebhookEvent, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], WebhookEvent]] =
+  def updateWebhookSubscriptionEvent(subscriptionId: String, webhookEventId: String, webhookEvent: WebhookEvent, xExternalRequestId: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], WebhookEvent]] =
     val subscriptionIdPathParam = ParamEncoding.path("subscription_id", subscriptionId, ParamStyle.SIMPLE, false)
     val webhookEventIdPathParam = ParamEncoding.path("webhook_event_id", webhookEventId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam)
+      ParamEncoding.url(baseUrl, "notification-subscriptions", "webhooks", subscriptionIdPathParam, "events", webhookEventIdPathParam)
 
     basicRequest
       .method(Method.PUT, requestURL)
@@ -395,7 +403,7 @@ case class WebhookSubscriptionApi[Auth <: finicity.Authorization] private (baseU
       .headers(ParamEncoding.header("X-External-Request-Id", xExternalRequestId, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(webhookEvent))
-      .response(asJsonBody[WebhookEvent])
+      .body(asJson(webhookEvent))
+      .response(asJson[WebhookEvent])
 
 end WebhookSubscriptionApi

@@ -33,19 +33,27 @@ import sttp.model.Method
 
 object ConnectComponentsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): ConnectComponentsApi[finicity.Authorization.NoAuthorization.type] = ConnectComponentsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): ConnectComponentsApi[finicity.Authorization.BasicAuth] =
+    ConnectComponentsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): ConnectComponentsApi[finicity.Authorization.ApiKey] =
     ConnectComponentsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): ConnectComponentsApi[finicity.Authorization.BearerToken] =
+    ConnectComponentsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): ConnectComponentsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): ConnectComponentsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: ConnectComponentsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): ConnectComponentsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Removes the configuration from the database
@@ -61,10 +69,10 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * 
    * @param configurationId The unique identifier for a configuration object
    */
-  def deleteConfigurationsConfigurationId(configurationId: UUID)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
+  def deleteConfigurationsConfigurationId(configurationId: UUID)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val configurationIdPathParam = ParamEncoding.path("configuration_id", configurationId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "configurations", configurationIdPathParam)
+      ParamEncoding.url(baseUrl, "connect-components", "configurations", configurationIdPathParam)
 
     basicRequest
       .method(Method.DELETE, requestURL)
@@ -83,15 +91,15 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    *   FinicityAppToken (apiKey)
    *   FinicityAppKey (apiKey)
    */
-  def getConfigurations(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Configuration]]] =
+  def getConfigurations(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Seq[Configuration]]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "configurations")
+      ParamEncoding.url(baseUrl, "connect-components", "configurations")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Seq[Configuration]])
+      .response(asJson[Seq[Configuration]])
 
   /**
    * Returns the configuration with the specified id if the configuration exists and belongs to the partner calling this endpoint
@@ -107,16 +115,16 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * 
    * @param configurationId The unique identifier for a configuration object
    */
-  def getConfigurationsConfigurationId(configurationId: UUID)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Configuration]] =
+  def getConfigurationsConfigurationId(configurationId: UUID)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Configuration]] =
     val configurationIdPathParam = ParamEncoding.path("configuration_id", configurationId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "configurations", configurationIdPathParam)
+      ParamEncoding.url(baseUrl, "connect-components", "configurations", configurationIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[Configuration])
+      .response(asJson[Configuration])
 
   /**
    * Optional endpoint. This endpoint is use to generate a configuration  object, which an then be passed in during the login flow. If used, the ID provided will need to be passed in the Create Login  Form or Create OAuth URL.
@@ -132,17 +140,17 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * 
    * @param postConfigurationsRequest 
    */
-  def postConfigurations(postConfigurationsRequest: PostConfigurationsRequest)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Configuration]] =
+  def postConfigurations(postConfigurationsRequest: PostConfigurationsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Configuration]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "configurations")
+      ParamEncoding.url(baseUrl, "connect-components", "configurations")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(postConfigurationsRequest))
-      .response(asJsonBody[Configuration])
+      .body(asJson(postConfigurationsRequest))
+      .response(asJson[Configuration])
 
   /**
    * Generate a new login form for a given institution, customer, and language.
@@ -160,18 +168,18 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param institutionId The financial institution id at Mastercard.
    * @param postInstitutionsInstitutionIdLoginFormsRequest An optional configuration object can be applied by including a valid `configurationId` in the request body. <br><br> The preferred language translation for the login form is request with the `language` property in the request body. Supported languages are:   * English: `en`   * English-United States:'en-us`   * Spanish: `es`   * Spanish-United States: `es-us`   * French: `fr`   * French-Canada: `fr-ca`
    */
-  def postInstitutionsInstitutionIdLoginForms(institutionId: Int, postInstitutionsInstitutionIdLoginFormsRequest: PostInstitutionsInstitutionIdLoginFormsRequest)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdLoginForms201Response]] =
+  def postInstitutionsInstitutionIdLoginForms(institutionId: Int, postInstitutionsInstitutionIdLoginFormsRequest: PostInstitutionsInstitutionIdLoginFormsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdLoginForms201Response]] =
     val institutionIdPathParam = ParamEncoding.path("institution_id", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "institutions", institutionIdPathParam, "login-forms")
+      ParamEncoding.url(baseUrl, "connect-components", "institutions", institutionIdPathParam, "login-forms")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(postInstitutionsInstitutionIdLoginFormsRequest))
-      .response(asJsonBody[PostInstitutionsInstitutionIdLoginForms201Response])
+      .body(asJson(postInstitutionsInstitutionIdLoginFormsRequest))
+      .response(asJson[PostInstitutionsInstitutionIdLoginForms201Response])
 
   /**
    * Generates a new OAuth URL that can be used to connect an end-user into their direct-connection institution. The `redirectURI` will be called when the oauth session has completed. An optional configuration object can be applied by including a valid `configurationId` in the request body.
@@ -189,18 +197,18 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param institutionId The financial institution id at Mastercard.
    * @param postInstitutionsInstitutionIdOauthUrlsRequest 
    */
-  def postInstitutionsInstitutionIdOauthUrls(institutionId: Int, postInstitutionsInstitutionIdOauthUrlsRequest: PostInstitutionsInstitutionIdOauthUrlsRequest)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdOauthUrls201Response]] =
+  def postInstitutionsInstitutionIdOauthUrls(institutionId: Int, postInstitutionsInstitutionIdOauthUrlsRequest: PostInstitutionsInstitutionIdOauthUrlsRequest)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdOauthUrls201Response]] =
     val institutionIdPathParam = ParamEncoding.path("institution_id", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "institutions", institutionIdPathParam, "oauth-urls")
+      ParamEncoding.url(baseUrl, "connect-components", "institutions", institutionIdPathParam, "oauth-urls")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(postInstitutionsInstitutionIdOauthUrlsRequest))
-      .response(asJsonBody[PostInstitutionsInstitutionIdOauthUrls201Response])
+      .body(asJson(postInstitutionsInstitutionIdOauthUrlsRequest))
+      .response(asJson[PostInstitutionsInstitutionIdOauthUrls201Response])
 
   /**
    * Use the Data Connect Fix API when the following conditions occur:   * The connection to the user's financial institution is lost.   * The user's credentials were updated (for any number of reasons).   * The user's MFA challenge has expired.
@@ -219,18 +227,18 @@ case class ConnectComponentsApi[Auth <: finicity.Authorization] private (baseUrl
    * @param institutionLoginId Institution login id of the customer.
    * @param body 
    */
-  def postReconnections(customerId: String, institutionLoginId: Long, body: io.circe.Json)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdLoginForms201Response]] =
+  def postReconnections(customerId: String, institutionLoginId: Long, body: io.circe.Json)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PostInstitutionsInstitutionIdLoginForms201Response]] =
     val customerIdPathParam = ParamEncoding.path("customer_id", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institution_login_id", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "connect-components", "customers", customerIdPathParam, "institution-login-ids", institutionLoginIdPathParam, "reconnections")
+      ParamEncoding.url(baseUrl, "connect-components", "customers", customerIdPathParam, "institution-login-ids", institutionLoginIdPathParam, "reconnections")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(body))
-      .response(onlyForStatus(code => code == 201, asJsonBody[PostInstitutionsInstitutionIdLoginForms201Response]))
+      .body(asJson(body))
+      .response(onlyForStatus(code => code == 201, asJson[PostInstitutionsInstitutionIdLoginForms201Response]))
 
 end ConnectComponentsApi

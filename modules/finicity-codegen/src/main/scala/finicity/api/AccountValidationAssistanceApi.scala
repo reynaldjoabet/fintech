@@ -30,19 +30,27 @@ import sttp.model.Method
 
 object AccountValidationAssistanceApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AccountValidationAssistanceApi[finicity.Authorization.NoAuthorization.type] = AccountValidationAssistanceApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): AccountValidationAssistanceApi[finicity.Authorization.BasicAuth] =
+    AccountValidationAssistanceApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AccountValidationAssistanceApi[finicity.Authorization.ApiKey] =
     AccountValidationAssistanceApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): AccountValidationAssistanceApi[finicity.Authorization.BearerToken] =
+    AccountValidationAssistanceApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): AccountValidationAssistanceApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AccountValidationAssistanceApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AccountValidationAssistanceApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): AccountValidationAssistanceApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Fetch the micro entries details. `customerId` and `accountId` are the identifiers of the customer and account receiving the micro entries.    _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -60,17 +68,17 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getMicroDepositsDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], MicroDepositDetails]] =
+  def getMicroDepositsDetails(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], MicroDepositDetails]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
+      ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam)
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[MicroDepositDetails])
+      .response(asJson[MicroDepositDetails])
 
   /**
    * Initiate the micro entries to customer's account.  Two random micro amounts less than a dollar each will be deposited to provided customer's account.    _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -90,18 +98,18 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
    * @param customerId A customer ID
    * @param microDepositInitiation 
    */
-  def initiateMicroAmountDeposits(customerId: String, microDepositInitiation: MicroDepositInitiation)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InitiatedMicroDeposit]] =
+  def initiateMicroAmountDeposits(customerId: String, microDepositInitiation: MicroDepositInitiation)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], InitiatedMicroDeposit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "microentry", "v1", "customers", customerIdPathParam)
+      ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam)
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(microDepositInitiation))
-      .response(asJsonBody[InitiatedMicroDeposit])
+      .body(asJson(microDepositInitiation))
+      .response(asJson[InitiatedMicroDeposit])
 
   /**
    * Verify the micro entries as received by customer in customer's account. Customer needs to verify the micro amounts received in customer's account. `customerId` and `accountId` are the identifiers of the customer and account  receiving the micro entries.    _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -120,18 +128,18 @@ case class AccountValidationAssistanceApi[Auth <: finicity.Authorization] privat
    * @param accountId The account ID
    * @param microDepositVerification 
    */
-  def verifyMicroAmountDeposits(customerId: String, accountId: String, microDepositVerification: MicroDepositVerification)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VerifiedMicroDeposit]] =
+  def verifyMicroAmountDeposits(customerId: String, accountId: String, microDepositVerification: MicroDepositVerification)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], VerifiedMicroDeposit]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "amounts")
+      ParamEncoding.url(baseUrl, "microentry", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "amounts")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(microDepositVerification))
-      .response(asJsonBody[VerifiedMicroDeposit])
+      .body(asJson(microDepositVerification))
+      .response(asJson[VerifiedMicroDeposit])
 
 end AccountValidationAssistanceApi

@@ -11,6 +11,7 @@
  */
 package finicity.models
 
+import finicity.models.Context.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
   /**

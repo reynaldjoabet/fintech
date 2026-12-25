@@ -28,19 +28,27 @@ import sttp.model.Method
 
 object AuthenticationApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AuthenticationApi[finicity.Authorization.NoAuthorization.type] = AuthenticationApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): AuthenticationApi[finicity.Authorization.BasicAuth] =
+    AuthenticationApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AuthenticationApi[finicity.Authorization.ApiKey] =
     AuthenticationApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): AuthenticationApi[finicity.Authorization.BearerToken] =
+    AuthenticationApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class AuthenticationApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): AuthenticationApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AuthenticationApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AuthenticationApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): AuthenticationApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Send Partner ID and Partner Secret to the Partner Authentication service to obtain a token for accessing Finicity APIs. * The token is valid for two hours and is required on all calls to the Finicity APIs * As a best practice, use a single token for all calls. Assign a timestamp for each token, and then check the current timestamp before making any calls. If the token is greater than 90 minutes, generate a new one. * ⚠️ After five failed attempts to authenticate, your account will be locked. To reset your account, you can report a support issue using the support.finicity.com portal. Alternatively, contact your Client Success Manager or your onboarding representative.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -58,14 +66,14 @@ case class AuthenticationApi[Auth <: finicity.Authorization] private (baseUrl: S
    */
   def createToken(partnerCredentials: PartnerCredentials)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccessToken]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "partners", "authentication")
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "partners", "authentication")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(partnerCredentials))
-      .response(asJsonBody[AccessToken])
+      .body(asJson(partnerCredentials))
+      .response(asJson[AccessToken])
 
   /**
    * Change the Partner Secret used to authenticate this partner.  The secret does not expire, but can be changed by calling this API. A valid Partner Secret may contain upper and lowercase characters, numbers, and the characters !, @, #, $, %, &, *, _, -, +. It must include at least one number and at least one letter, and its length should be between 12 and 255 characters.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -82,13 +90,13 @@ case class AuthenticationApi[Auth <: finicity.Authorization] private (baseUrl: S
    */
   def modifyPartnerSecret(partnerCredentialsWithNewSecret: PartnerCredentialsWithNewSecret)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], Unit]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v2", "partners", "authentication")
+      ParamEncoding.url(baseUrl, "aggregation", "v2", "partners", "authentication")
 
     basicRequest
       .method(Method.PUT, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(partnerCredentialsWithNewSecret))
+      .body(asJson(partnerCredentialsWithNewSecret))
       .response(asString.mapWithMetadata(ResponseAs.deserializeRightWithError(_ => Right(()))))
 
 end AuthenticationApi

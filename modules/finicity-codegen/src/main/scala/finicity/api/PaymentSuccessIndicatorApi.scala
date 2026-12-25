@@ -27,19 +27,27 @@ import sttp.model.Method
 
 object PaymentSuccessIndicatorApi:
   def apply(baseUrl: String = "https://api.finicity.com"): PaymentSuccessIndicatorApi[finicity.Authorization.NoAuthorization.type] = PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): PaymentSuccessIndicatorApi[finicity.Authorization.BasicAuth] =
+    PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): PaymentSuccessIndicatorApi[finicity.Authorization.ApiKey] =
     PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): PaymentSuccessIndicatorApi[finicity.Authorization.BearerToken] =
+    PaymentSuccessIndicatorApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): PaymentSuccessIndicatorApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): PaymentSuccessIndicatorApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: PaymentSuccessIndicatorApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): PaymentSuccessIndicatorApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Payment Success Indicator (PSI) allows the user to evaluate the likelihood of a specific ACH transaction resulting in either an insufficient funds return (NSF) or an unauthorized return due to first- or third-party fraud. PSI is powered by a machine learning model trained on consumer-permissioned data. PSI provides a risk assessment, which includes a real-time balance check, predictive risk scores forecasting a consumer’s likelihood of having sufficient funds over a 10-day period, a real-time score predicting the likelihood of an unauthorized return, and risk attributes to explain and enhance decisioning. Provision and use of this report is subject to all applicable obligations of the FCRA and any applicable analogous state law. This product may only be used for the stated permissible purpose under the FCRA. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -61,11 +69,11 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param purpose 2-digit code from [Permissible Purpose Codes](https://developer.mastercard.com/open-finance-us/documentation/products/lend/permissible-purpose-codes/), specifying the reason for retrieving this report. Required for retrieving CRA reports.
    * @param paymentSuccessIndicatorsProperties 
    */
-  def generateFcraPaymentSuccessIndicators(customerId: String, accountId: String, purpose: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
+  def generateFcraPaymentSuccessIndicators(customerId: String, accountId: String, purpose: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "fcra-payment-success-indicators")
+      ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "fcra-payment-success-indicators")
         .addQuerySegments(ParamEncoding.query("purpose", purpose, ParamStyle.FORM, true))
 
     basicRequest
@@ -73,8 +81,8 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(paymentSuccessIndicatorsProperties))
-      .response(asJsonBody[PaymentSuccessIndicators])
+      .body(asJson(paymentSuccessIndicatorsProperties))
+      .response(asJson[PaymentSuccessIndicators])
 
   /**
    * Payment Success Indicator (PSI) allows the user to evaluate the likelihood of a specific ACH transaction resulting in either an insufficient funds return (NSF) or an unauthorized return due to first- or third-party fraud. PSI is powered by a machine learning model trained on consumer-permissioned data. PSI provides a risk assessment, which includes a real-time balance check, predictive risk scores forecasting a consumer’s likelihood of having sufficient funds over a 10-day period, a real-time score predicting the likelihood of an unauthorized return, and risk attributes to explain and enhance decisioning. This product may not be used for uses subject to the FCRA.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -95,19 +103,19 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param accountId The account ID
    * @param paymentSuccessIndicatorsProperties 
    */
-  def generatePaymentSuccessIndicators(customerId: String, accountId: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
+  def generatePaymentSuccessIndicators(customerId: String, accountId: String, paymentSuccessIndicatorsProperties: PaymentSuccessIndicatorsProperties)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "payment-success-indicators")
+      ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "payment-success-indicators")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(paymentSuccessIndicatorsProperties))
-      .response(asJsonBody[PaymentSuccessIndicators])
+      .body(asJson(paymentSuccessIndicatorsProperties))
+      .response(asJson[PaymentSuccessIndicators])
 
   /**
    * Get the FCRA Payment Success Indicator scores that have been generated by a previous call to Generate FCRA Payment Success Indicators. _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -128,19 +136,19 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param payRequestId Unique identifier of the Payments request
    * @param includeReasons If this parameter is true, the reasons codes will be provided in the results. Otherwise, the reasons will be omitted.
    */
-  def getFcraPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], FcraPaymentSuccessIndicators]] =
+  def getFcraPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], FcraPaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "fcra-payment-success-indicators", payRequestIdPathParam)
+      ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "fcra-payment-success-indicators", payRequestIdPathParam)
         .addQuerySegments(ParamEncoding.query("include_reasons", includeReasons, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[FcraPaymentSuccessIndicators])
+      .response(asJson[FcraPaymentSuccessIndicators])
 
   /**
    * Get the Non-FCRA Payment Success Indicator scores that have been generated by a previous call to Generate Payment Success Indicators.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -161,18 +169,18 @@ case class PaymentSuccessIndicatorApi[Auth <: finicity.Authorization] private (b
    * @param payRequestId Unique identifier of the Payments request
    * @param includeReasons If this parameter is true, the reasons codes will be provided in the results. Otherwise, the reasons will be omitted.
    */
-  def getPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
+  def getPaymentSuccessIndicators(customerId: String, accountId: String, payRequestId: String, includeReasons: Option[Boolean] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], PaymentSuccessIndicators]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val payRequestIdPathParam = ParamEncoding.path("payRequestId", payRequestId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "payment-success-indicators", payRequestIdPathParam)
+      ParamEncoding.url(baseUrl, "payments", "customers", customerIdPathParam, "accounts", accountIdPathParam, "payment-success-indicators", payRequestIdPathParam)
         .addQuerySegments(ParamEncoding.query("include_reasons", includeReasons, ParamStyle.FORM, true))
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[PaymentSuccessIndicators])
+      .response(asJson[PaymentSuccessIndicators])
 
 end PaymentSuccessIndicatorApi

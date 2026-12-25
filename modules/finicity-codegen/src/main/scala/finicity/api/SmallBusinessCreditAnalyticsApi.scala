@@ -27,19 +27,27 @@ import sttp.model.Method
 
 object SmallBusinessCreditAnalyticsApi:
   def apply(baseUrl: String = "https://api.finicity.com"): SmallBusinessCreditAnalyticsApi[finicity.Authorization.NoAuthorization.type] = SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BasicAuth] =
+    SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.ApiKey] =
     SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BearerToken] =
+    SmallBusinessCreditAnalyticsApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: SmallBusinessCreditAnalyticsApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): SmallBusinessCreditAnalyticsApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Generate a report with Merchant performance metrics (Retail Sales Analytics)  or Merchant benchmarking metrics (Retail Sales Benchmarks).  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -57,18 +65,18 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
    * @param customerId A customer ID
    * @param sBCAMetricsReportConstraints 
    */
-  def generateSBCAMetricsReport(customerId: String, sBCAMetricsReportConstraints: SBCAMetricsReportConstraints)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GenerateSBCAMetricsReport200Response]] =
+  def generateSBCAMetricsReport(customerId: String, sBCAMetricsReportConstraints: SBCAMetricsReportConstraints)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], GenerateSBCAMetricsReport200Response]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "customers", customerIdPathParam, "sbca")
+      ParamEncoding.url(baseUrl, "decisioning", "customers", customerIdPathParam, "sbca")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(sBCAMetricsReportConstraints))
-      .response(asJsonBody[GenerateSBCAMetricsReport200Response])
+      .body(asJson(sBCAMetricsReportConstraints))
+      .response(asJson[GenerateSBCAMetricsReport200Response])
 
   /**
    * Using the provided merchant metadata, similarity to merchant information in Mastercard's central locations table is determined and up to 3 of the best matches are returned for consideration. Merchant details can be searched using one of the following two ways </BR> 1. Using idType, idValue </BR> 2. Using merchantName, address details.</BR> _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -91,9 +99,9 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
    * @param stateProvinceRegion The state, province, department or region abbreviation in the merchant's address will vary based on the country code.
    * @param postalCode The postal code in the merchant's address. Expected format will be determined based on the country_code.
    */
-  def getLocationMatches(idType: Option[String] = scala.None, idValue: Option[String] = scala.None, merchantName: Option[String] = scala.None, streetAddress: Option[String] = scala.None, city: Option[String] = scala.None, stateProvinceRegion: Option[String] = scala.None, postalCode: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LocationMatches]] =
+  def getLocationMatches(idType: Option[String] = scala.None, idValue: Option[String] = scala.None, merchantName: Option[String] = scala.None, streetAddress: Option[String] = scala.None, city: Option[String] = scala.None, stateProvinceRegion: Option[String] = scala.None, postalCode: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], LocationMatches]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "decisioning", "sbca", "location-matches")
+      ParamEncoding.url(baseUrl, "decisioning", "sbca", "location-matches")
         .addQuerySegments(ParamEncoding.query("idType", idType, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("idValue", idValue, ParamStyle.FORM, true))
         .addQuerySegments(ParamEncoding.query("merchantName", merchantName, ParamStyle.FORM, true))
@@ -106,6 +114,6 @@ case class SmallBusinessCreditAnalyticsApi[Auth <: finicity.Authorization] priva
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[LocationMatches])
+      .response(asJson[LocationMatches])
 
 end SmallBusinessCreditAnalyticsApi

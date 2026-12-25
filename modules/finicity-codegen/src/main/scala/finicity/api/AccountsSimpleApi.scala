@@ -26,19 +26,27 @@ import sttp.model.Method
 
 object AccountsSimpleApi:
   def apply(baseUrl: String = "https://api.finicity.com"): AccountsSimpleApi[finicity.Authorization.NoAuthorization.type] = AccountsSimpleApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): AccountsSimpleApi[finicity.Authorization.BasicAuth] =
+    AccountsSimpleApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): AccountsSimpleApi[finicity.Authorization.ApiKey] =
     AccountsSimpleApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): AccountsSimpleApi[finicity.Authorization.BearerToken] =
+    AccountsSimpleApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): AccountsSimpleApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): AccountsSimpleApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: AccountsSimpleApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): AccountsSimpleApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * This API is a lighter version of Get Customer Accounts by ID, returning only basic information of a customer account.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -56,17 +64,17 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getCustomerAccountSimple(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountSimple]] =
+  def getCustomerAccountSimple(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "simple")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "simple")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerAccountSimple])
+      .response(asJson[CustomerAccountSimple])
 
   /**
    * This API is a lighter version of Get Customer Accounts by Institution Login ID, returning only basic information of all active accounts owned by the given customer at the given institution login ID.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -84,17 +92,17 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param institutionLoginId The institution login ID
    */
-  def getCustomerAccountsByInstitutionLoginSimple(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
+  def getCustomerAccountsByInstitutionLoginSimple(customerId: String, institutionLoginId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionLoginIdPathParam = ParamEncoding.path("institutionLoginId", institutionLoginId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts", "simple")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutionLogins", institutionLoginIdPathParam, "accounts", "simple")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerAccountsSimple])
+      .response(asJson[CustomerAccountsSimple])
 
   /**
    * This API is a lighter version of Get Customer Accounts by Institution ID, returning only basic information of active accounts owned by the given customer at the given institution.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -112,17 +120,17 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * @param customerId A customer ID
    * @param institutionId The institution ID
    */
-  def getCustomerAccountsByInstitutionSimple(customerId: String, institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
+  def getCustomerAccountsByInstitutionSimple(customerId: String, institutionId: Long)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val institutionIdPathParam = ParamEncoding.path("institutionId", institutionId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "institutions", institutionIdPathParam, "accounts", "simple")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "institutions", institutionIdPathParam, "accounts", "simple")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerAccountsSimple])
+      .response(asJson[CustomerAccountsSimple])
 
   /**
    * This API is a lighter version of Get Customer Accounts, returning only basic information of all active customer accounts.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -139,15 +147,15 @@ case class AccountsSimpleApi[Auth <: finicity.Authorization] private (baseUrl: S
    * 
    * @param customerId A customer ID
    */
-  def getCustomerAccountsSimple(customerId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
+  def getCustomerAccountsSimple(customerId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], CustomerAccountsSimple]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", "simple")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", "simple")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[CustomerAccountsSimple])
+      .response(asJson[CustomerAccountsSimple])
 
 end AccountsSimpleApi

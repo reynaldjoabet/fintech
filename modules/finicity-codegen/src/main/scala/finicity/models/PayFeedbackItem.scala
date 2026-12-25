@@ -12,8 +12,6 @@
 package finicity.models
 
 import java.time.LocalDate
-import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
-import finicity.StringEnumCodec
 import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
   /**
@@ -56,15 +54,23 @@ object PayFeedbackItem:
     case `ACH`
 
   object Product:
-    given productCodec: JsonValueCodec[Product] =
-      new StringEnumCodec[Product](Product.values):
-        def encodeValue(x: Product, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given productCodec: JsonValueCodec[Product] = finicity.EnumCodec(
+      Product.values,
+      "PSI",
+      "ACH",
+    )
   enum Settled:
     case `Y`
     case `N`
 
   object Settled:
-    given settledCodec: JsonValueCodec[Settled] =
-      new StringEnumCodec[Settled](Settled.values):
-        def encodeValue(x: Settled, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+    import com.github.plokhotnyuk.jsoniter_scala.core.*
+    /** Reads and writes the wire value, given in the order of the cases. */
+    given settledCodec: JsonValueCodec[Settled] = finicity.EnumCodec(
+      Settled.values,
+      "Y",
+      "N",
+    )
 end PayFeedbackItem

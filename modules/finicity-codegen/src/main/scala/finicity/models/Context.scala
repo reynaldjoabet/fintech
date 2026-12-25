@@ -11,8 +11,7 @@
  */
 package finicity.models
 
-import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, JsonWriter}
-import finicity.StringEnumCodec
+import com.github.plokhotnyuk.jsoniter_scala.macros.named
 
   /**
    * The context in which you are using the Data Connect link.
@@ -25,8 +24,14 @@ enum Context:
   case `MOBILE`
 
 object Context:
-  given contextCodec: JsonValueCodec[Context] =
-    new StringEnumCodec[Context](Context.values):
-      def encodeValue(x: Context, out: JsonWriter): Unit = out.writeNonEscapedAsciiVal(x.toString)
+  import com.github.plokhotnyuk.jsoniter_scala.core.*
+  /** Reads and writes the wire value, given in the order of the cases. */
+  given contextCodec: JsonValueCodec[Context] = finicity.EnumCodec(
+    Context.values,
+    "EMAIL",
+    "SMS",
+    "WEB",
+    "MOBILE",
+  )
 end Context
 

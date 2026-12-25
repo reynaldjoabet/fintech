@@ -56,21 +56,17 @@ object ParamEncoding:
   inline def json[T](value: T, inline stringNumbers: Boolean = false): String =
     ${ ParamDerivation.jsonImpl[T]('value, 'stringNumbers) }
 
-  /** A JSON request body whose schema allows null, as bytes; `None` is `null`. */
-  inline def nullableJsonBody[T](value: T, inline stringNumbers: Boolean = false): sttp.client4.ByteArrayBody =
-    ${ ParamDerivation.nullableJsonBodyImpl[T]('value, 'stringNumbers) }
-
   inline def header[T](inline name: String, value: T, inline explode: Boolean): Map[String, String] =
     ${ ParamDerivation.headerImpl[T]('name, 'value, 'explode) }
 
   inline def path[T](inline name: String, value: T, inline style: ParamStyle, inline explode: Boolean): String =
     ${ ParamDerivation.pathImpl[T]('name, 'value, 'style, 'explode) }
 
-  /** The request URL: the base URL, parsed once by the API, then path segments that are already
-    * percent-encoded (the generator encodes the spec's literal text, `path` the parameter values).
+  /** The request URL: the base URL, then path segments that are already percent-encoded (the
+    * generator encodes the spec's literal text, `path` the parameter values).
     */
-  def url(base: sttp.model.Uri, segments: String*): sttp.model.Uri =
-    base.addPathSegments(segments.map(sttp.model.Uri.Segment(_, identity)))
+  def url(baseUrl: String, segments: String*): sttp.model.Uri =
+    sttp.model.Uri.unsafeParse(baseUrl).addPathSegments(segments.map(sttp.model.Uri.Segment(_, identity)))
 
   inline def cookie[T](inline name: String, value: T, inline explode: Boolean): Seq[(String, String)] =
     ${ ParamDerivation.cookieImpl[T]('name, 'value, 'explode) }
@@ -84,7 +80,7 @@ object ParamDerivation:
     * whose output is only known at run time. `Invalid` stands in for a part that failed, so
     * the style check can still run over the rest and report everything in one go.
     */
-  enum Shape(name: TypeName) derives CanEqual:
+  enum Shape(name: TypeName):
     case Scalar(t: TypeName)                                extends Shape(t)
     case Items(t: TypeName)                                 extends Shape(t)
     case ObjectItems(t: TypeName, item: Shape)              extends Shape(t)
@@ -164,28 +160,11 @@ object ParamDerivation:
       case '[Option[e]] => '{ ${ value.asExprOf[Option[e]] }.fold("null")(v => ${ jsonImpl[e]('v, stringNumbers) }) }
       case _            => '{ ParamSerializer.json($value)(using ${ codecFor[T](stringNumbers.valueOrAbort) }) }
 
-  def nullableJsonBodyImpl[T: Type](value: Expr[T], stringNumbers: Expr[Boolean])(using Quotes): Expr[sttp.client4.ByteArrayBody] =
-    Type.of[T] match
-      case '[Option[e]] =>
-        // jsoniter writes nothing at all for a None that is not in a field or an array
-        '{
-          ${ value.asExprOf[Option[e]] }.fold(
-            sttp.client4.ByteArrayBody("null".getBytes(java.nio.charset.StandardCharsets.US_ASCII), sttp.model.MediaType.ApplicationJson)
-          )(v => ${ nullableJsonBodyImpl[e]('v, stringNumbers) })
-        }
-      case _ => '{ Helpers.jsonBody($value)(using ${ codecFor[T](stringNumbers.valueOrAbort) }) }
-
-  /** The value of a `content: application/json` parameter as JSON, `None` for an unset option. A
-    * required parameter whose schema allows null is passed as `Some(value)`: its `None` is the
-    * JSON `null`.
-    */
+  /** The value of a `content: application/json` parameter as JSON, `None` for an unset option. */
   private def jsonContent[T: Type](value: Expr[T], stringNumbers: Boolean, asciiOnly: Boolean)(using Quotes): Expr[Option[String]] =
     def write[A: Type](v: Expr[A])(using Quotes): Expr[String] =
-      Type.of[A] match
-        // jsoniter writes nothing at all for a None that is not in a field or an array
-        case '[Option[e]] => '{ ${ v.asExprOf[Option[e]] }.fold("null")(x => ${ write[e]('x) }) }
-        case _ if asciiOnly => '{ ParamSerializer.asciiJson($v)(using ${ codecFor[A](stringNumbers) }) }
-        case _              => '{ ParamSerializer.json($v)(using ${ codecFor[A](stringNumbers) }) }
+      if asciiOnly then '{ ParamSerializer.asciiJson($v)(using ${ codecFor[A](stringNumbers) }) }
+      else '{ ParamSerializer.json($v)(using ${ codecFor[A](stringNumbers) }) }
     Type.of[T] match
       case '[Option[e]] => '{ ${ value.asExprOf[Option[e]] }.map(v => ${ write[e]('v) }) }
       case _            => '{ Some(${ write[T](value) }) }
@@ -344,9 +323,10 @@ object ParamDerivation:
       "scala.math.BigDecimal"    -> (x => '{ ParamSerializer.plainNumber(${ x.asExprOf[BigDecimal] }) }),
       "java.util.UUID"           -> (x => '{ ${ x.asExprOf[java.util.UUID] }.toString }),
       "java.net.URI"             -> (x => '{ ${ x.asExprOf[java.net.URI] }.toString }),
-      // toString is ISO_LOCAL_DATE, written without the formatter
-      "java.time.LocalDate"      -> (x => '{ ${ x.asExprOf[java.time.LocalDate] }.toString }),
-      "java.time.OffsetDateTime" -> (x => '{ ParamSerializer.dateTime(${ x.asExprOf[java.time.OffsetDateTime] }) })
+      "java.time.LocalDate"      ->
+        (x => '{ java.time.format.DateTimeFormatter.ISO_LOCAL_DATE.format(${ x.asExprOf[java.time.LocalDate] }) }),
+      "java.time.OffsetDateTime" ->
+        (x => '{ java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(${ x.asExprOf[java.time.OffsetDateTime] }) })
     )
 
     // Class symbols for the container rules: `derivesFrom` is a flag check, cheaper than `<:<`.
@@ -527,7 +507,7 @@ object ParamDerivation:
     private def wireName(cls: Symbol, field: Symbol): String =
       val ctorParam = cls.primaryConstructor.paramSymss.flatten.find(_.name == field.name)
       (field.annotations ++ ctorParam.toList.flatMap(_.annotations)).collectFirst {
-        case Apply(Select(New(tpt), _), List(Literal(StringConstant(n)))) if tpt.tpe.typeSymbol.equals(namedAnnot) => n
+        case Apply(Select(New(tpt), _), List(Literal(StringConstant(n)))) if tpt.tpe.typeSymbol == namedAnnot => n
       }.getOrElse(field.name)
 
     private def handleAsCaseClass: Rule = (t, path, visiting) =>

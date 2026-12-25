@@ -26,19 +26,27 @@ import sttp.model.Method
 
 object IdentityApi:
   def apply(baseUrl: String = "https://api.finicity.com"): IdentityApi[finicity.Authorization.NoAuthorization.type] = IdentityApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): IdentityApi[finicity.Authorization.BasicAuth] =
+    IdentityApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): IdentityApi[finicity.Authorization.ApiKey] =
     IdentityApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): IdentityApi[finicity.Authorization.BearerToken] =
+    IdentityApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): IdentityApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): IdentityApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: IdentityApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): IdentityApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * Retrieve the names and addresses of the account owner from a financial institution.  Note: this is a premium service, billable per every successful API call.  This service retrieves account data from the institution. This usually returns quickly, but in some scenarios may take a few minutes to complete. In the event of a timeout condition, retry the call.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -57,17 +65,17 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param customerId A customer ID
    * @param accountId The account ID
    */
-  def getAccountOwner(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwner]] =
+  def getAccountOwner(customerId: String, accountId: String)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwner]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
+      ParamEncoding.url(baseUrl, "aggregation", "v1", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
 
     basicRequest
       .method(Method.GET, requestURL)
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(onlyForStatus(code => code == 200, asJsonBody[AccountOwner]))
+      .response(onlyForStatus(code => code == 200, asJson[AccountOwner]))
 
   /**
    * This service retrieves the account details for an account holder from an institution. The following data objects are available.  * Account holders  * Addresses  * Emails  * Phones  * Documentations (not currently available in the US region)  * Identity Insights   Note: The data returned varies from institution to institution as not all of them make the same data available. This is a premium service, billable per each successful API call.  _Supported regions_: ![🇺🇸](https://flagcdn.com/20x15/us.png)
@@ -86,11 +94,11 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
    * @param withInsights If this parameter is true, Identity Insights data will be returned along with the account owner information
    * @param metaData OBAO is a program that is being offered to Mastercard issuers where when the new account is issued a Mastercard Debit or Prepaid account. OBAO offered partners will not be charged for ACH, AOV, and Balance API.
    */
-  def getAccountOwnerDetails(customerId: String, accountId: String, withInsights: Option[Boolean] = scala.None, metaData: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwnerHolders]] =
+  def getAccountOwnerDetails(customerId: String, accountId: String, withInsights: Option[Boolean] = scala.None, metaData: Option[String] = scala.None)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], AccountOwnerHolders]] =
     val customerIdPathParam = ParamEncoding.path("customerId", customerId, ParamStyle.SIMPLE, false)
     val accountIdPathParam = ParamEncoding.path("accountId", accountId, ParamStyle.SIMPLE, false)
     val requestURL =
-      ParamEncoding.url(baseUri, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
+      ParamEncoding.url(baseUrl, "aggregation", "v3", "customers", customerIdPathParam, "accounts", accountIdPathParam, "owner")
         .addQuerySegments(ParamEncoding.query("withInsights", withInsights, ParamStyle.FORM, true))
 
     basicRequest
@@ -98,6 +106,6 @@ case class IdentityApi[Auth <: finicity.Authorization] private (baseUrl: String,
       .headers(ParamEncoding.header("Meta-Data", metaData, false))
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .response(asJsonBody[AccountOwnerHolders])
+      .response(asJson[AccountOwnerHolders])
 
 end IdentityApi

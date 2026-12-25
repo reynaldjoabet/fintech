@@ -26,19 +26,27 @@ import sttp.model.Method
 
 object TransactionDataEnrichmentApi:
   def apply(baseUrl: String = "https://api.finicity.com"): TransactionDataEnrichmentApi[finicity.Authorization.NoAuthorization.type] = TransactionDataEnrichmentApi(baseUrl, finicity.Authorization.NoAuthorization)
+  def withBasicAuth(baseUrl: String, username: String, password: String): TransactionDataEnrichmentApi[finicity.Authorization.BasicAuth] =
+    TransactionDataEnrichmentApi(baseUrl, finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(baseUrl: String, apiKey: String): TransactionDataEnrichmentApi[finicity.Authorization.ApiKey] =
     TransactionDataEnrichmentApi(baseUrl, finicity.Authorization.ApiKey(apiKey))
 
+  def withBearerTokenAuth(baseUrl: String, token: String): TransactionDataEnrichmentApi[finicity.Authorization.BearerToken] =
+    TransactionDataEnrichmentApi(baseUrl, finicity.Authorization.BearerToken(token))
+
 case class TransactionDataEnrichmentApi[Auth <: finicity.Authorization] private (baseUrl: String, authConfig: finicity.Authorization):
-  // parsed once, not for every request: parsing costs more than building the rest of most requests
-  private val baseUri = sttp.model.Uri.unsafeParse(baseUrl)
+  def withBasicAuth(username: String, password: String): TransactionDataEnrichmentApi[finicity.Authorization.BasicAuth] =
+    copy(authConfig = finicity.Authorization.BasicAuth(username, password))
 
   def withApiKeyAuth(apiKey: String): TransactionDataEnrichmentApi[finicity.Authorization.ApiKey] =
     copy(authConfig = finicity.Authorization.ApiKey(apiKey))
 
   def withNoAuth: TransactionDataEnrichmentApi[finicity.Authorization.NoAuthorization.type] =
     copy(authConfig = finicity.Authorization.NoAuthorization)
+
+  def withBearerTokenAuth(token: String): TransactionDataEnrichmentApi[finicity.Authorization.BearerToken] =
+    copy(authConfig = finicity.Authorization.BearerToken(token))
 
   /**
    * The operation processes the enclosed transactions for enrichment with categorization and entity recognition. Accepts a batch of 1000 transactions.
@@ -55,16 +63,16 @@ case class TransactionDataEnrichmentApi[Auth <: finicity.Authorization] private 
    * 
    * @param enrichTransactionsPayload A list of maximum of 1000 transactions to submit for transaction enrichment
    */
-  def enrichTransactions(enrichTransactionsPayload: EnrichTransactionsPayload)(using Auth <:< finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EnrichedTransactions]] =
+  def enrichTransactions(enrichTransactionsPayload: EnrichTransactionsPayload)(using Auth <:< finicity.Authorization.ApiKey | finicity.Authorization.ApiKey): sttp.client4.Request[Either[ResponseException[String], EnrichedTransactions]] =
     val requestURL =
-      ParamEncoding.url(baseUri, "data-enrichment", "transactions")
+      ParamEncoding.url(baseUrl, "data-enrichment", "transactions")
 
     basicRequest
       .method(Method.POST, requestURL)
       .contentType("application/json")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Token")
       .auth(authConfig, finicity.ApiKeyLocation.HEADER, "Finicity-App-Key")
-      .body(jsonBody(enrichTransactionsPayload))
-      .response(asJsonBody[EnrichedTransactions])
+      .body(asJson(enrichTransactionsPayload))
+      .response(asJson[EnrichedTransactions])
 
 end TransactionDataEnrichmentApi
