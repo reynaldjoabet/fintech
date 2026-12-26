@@ -29,7 +29,9 @@ final class LiveHashing[F[_]: Sync] private (random: SecureRandom) extends Hashi
     Hex.toHexString(salt) + ":" + Hex.toHexString(argon2(value, salt))
   }
 
-  /** False for a wrong value, and for a stored hash that isn't one of ours. */
+  /**
+    * False for a wrong value, and for a stored hash that isn't one of ours.
+    */
   override def verify(value: String, hashed: String): F[Boolean] = Sync[F].blocking {
     hashed.split(':') match {
       case Array(saltHex, hashHex) =>
